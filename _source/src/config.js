@@ -1,0 +1,1 @@
+export const url="https://ywcckuiukerosgtsiwsr.supabase.co", key="sb_publishable_PCUAZcxHG8eX8R8VlEob3Q_DzAFystB";
