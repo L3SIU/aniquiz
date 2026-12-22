@@ -127,3 +127,26 @@ body:has(.hostShell) .counterDash{display:none}
 .yearline{font-size:17px;margin:25px 0 12px;color:#afcdf7}.yearnote,.insights p{font-size:13px;color:#afbed3}.liked{color:#ff93a8}
 .account .watch button{min-width:95px;white-space:nowrap}
 @media(max-width:680px){.dash .lookup .fly{right:-67px;width:min(90vw,340px)}.portalhead>.over,.account.wide .actions>.over{display:none}.dash .lookup{width:min(57vw,310px)}.catalog .counts:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.catalog .counts button{font-size:12px;padding:10px 6px}.dash .userlinks{width:76vw}#portalDash{order:3;flex:1 1 100%}}
+.catalog .counts.personal{grid-template-columns:repeat(3,minmax(0,1fr))}
+.catalog .counts.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.catalog .counts button:first-child strong{color:#f394a6}
+.catalog .counts button:nth-child(2) strong{color:#96caff}
+.catalog .counts button:nth-child(3) strong{color:#a7e4c6}
+.catalog .gig .openlist{background:#1b2c42;color:#bad7ff;border:1px solid #37557a;width:auto}
+.quizsongs{margin-top:12px;border-top:1px solid #374052}
+.quizsongs .songline{padding:9px 0}
+body:has(.sidepanel[open]){overflow:hidden}
+dialog.sidepanel{position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:min(510px,100vw);height:100dvh;max-height:100dvh;max-width:100vw;background:#161c26;border:0;border-left:1px solid #35445a;color:#eef6ff;overflow:auto;overscroll-behavior:contain;box-shadow:-14px 0 54px #0005}
+.sidepanel::backdrop{background:#02060dab}
+.sidepanel .panelbody{min-height:100%}
+.sidepanel header{display:flex;justify-content:space-between;align-items:flex-start;padding:24px;position:sticky;top:0;background:#1a2535;border-bottom:1px solid #36475f;z-index:1}
+.sidepanel header h2{color:#fff;font-size:23px;margin:6px 0}
+.sidepanel header p,.sidepanel header small{margin:0;color:#a6bdd8}
+.sidepanel header button{font-size:23px;width:40px;height:40px;line-height:1;padding:0}
+.sidepanel .encore,.sidepanel .editlist{margin:0;padding:20px;border:0;background:none}
+.sidepanel .editlist{padding:15px 0 0;border-top:1px solid #324158;margin-top:18px}
+.sidepanel .editlist label{display:block;color:#cad6e5;font-size:14px;margin:15px 0}
+.sidepanel .editlist input,.sidepanel .editlist textarea{display:block;width:100%;margin-top:7px;line-height:1.55}
+.sidepanel .editlist button{width:100%;background:#2863b2;color:#fff}
+.sidepanel li{line-height:1.55}
+@media(max-width:600px){.catalog .counts.personal,.catalog .counts.pair{gap:6px}.catalog .counts button{white-space:normal}.sidepanel header{padding:16px}.catalog .gig .gighead>div{flex-basis:100%}}

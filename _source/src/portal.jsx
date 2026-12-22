@@ -39,6 +39,7 @@ if(header){
  const {session}=await ok(db.auth.getSession())
  if(!session)return
  const [profiles,id,role,claims]=await Promise.all([directory(),ok(db.rpc('aq_me')),ok(db.from('aq_roles').select('kind').maybeSingle()),ok(db.from('aq_claims').select('uid'))])
+ window.AniPlus.setup(db,profiles.find(p=>p.id===id),role?.kind)
  window.aqLabels=new Map(profiles.filter(p=>p.legacy_id).map(p=>[String(p.legacy_id),p.name]))
  window.dispatchEvent(new Event('aq-labels'))
  root.render(<Dashboard profiles={profiles} me={profiles.find(p=>p.id===id)} user={session.user} role={role?.kind} claims={claims}/>)
