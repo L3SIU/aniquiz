@@ -9,7 +9,7 @@ export function index(data){
  const bySong=new Map(songs.map(t=>[t.id,t]))
  const dates=(data.concerts||[]).map(([id,artist,title,year,attended,city])=>{
   const venue=data.venues?.[id], people=data.attendees?.[id]||[]
-  return {id,artist,title,year,attended,city,venue,people,songs:[],key:clean([artist,title,year,city,venue,people])}
+  return {day:data.calendar?.[id]?.first_day,end:data.calendar?.[id]?.last_day,id,artist,title,year,attended,city,venue,people,songs:[],key:clean([artist,title,year,city,venue,people])}
  })
  const byDate=new Map(dates.map(c=>[c.id,c]))
  for(const [cid,id,title,artist,anime] of data.setlist||[]){
@@ -21,11 +21,11 @@ export function index(data){
  return {songs,dates}
 }
 export function find({songs,dates},f,concerts,saved){
- const event=c=>matches(clean(c.city),f.city)&&matches(clean(c.title),f.event)&&(!f.year||String(c.year)===f.year)&&(!f.att||c.attended===(f.att==='yes'))
- const track=t=>matches(t.name,f.title)&&matches(t.series,f.anime)&&(!f.saved||saved.has(t.id))&&(!f.mark||({heart:t.heart,ticket:t.ticket,both:t.heart&&t.ticket,any:t.heart||t.ticket,none:!t.heart&&!t.ticket})[f.mark])
+ const event=c=>(!f.eventId||c.id===f.eventId)&&matches(clean(c.city),f.city)&&matches(clean(c.title),f.event)&&(!f.year||String(c.year)===f.year)&&(!f.att||c.attended===(f.att==='yes'))
+ const track=t=>(!f.exactArtist||t.artist?.trim()===f.exactArtist)&&(!f.exactAnime||t.anime?.trim()===f.exactAnime)&&(!f.noTicket||!t.ticket)&&matches(t.name,f.title)&&matches(t.series,f.anime)&&(!f.saved||saved.has(t.id))&&(!f.mark||({heart:t.heart,ticket:t.ticket,both:t.heart&&t.ticket,any:t.heart||t.ticket,none:!t.heart&&!t.ticket})[f.mark])
  const artist=(t,c)=>matches(clean([t?.artist,c?.artist]),f.artist)
  const pair=(t,c)=>artist(t,c)&&matches((t?.key||'')+' '+(c?.key||''),f.q)
  if(concerts)return dates.filter(c=>event(c)&&((!f.title&&!f.anime&&!f.mark&&!f.saved&&pair(null,c))||c.songs.some(t=>track(t)&&pair(t,c))))
- const needsDate=f.city||f.event||f.year||f.att
+ const needsDate=f.eventId||f.city||f.event||f.year||f.att
  return songs.filter(t=>track(t)&&((!needsDate&&pair(t,null))||t.events.some(c=>event(c)&&pair(t,c))))
 }

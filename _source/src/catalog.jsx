@@ -1,3 +1,4 @@
+import {Insights,DateEditor,when,byDate} from './insights'
 import * as R from 'react'
 import {useState,useMemo} from 'react'
 import {find,index} from './search.mjs'
@@ -8,15 +9,19 @@ function exportRows(rows){
  const url=URL.createObjectURL(new Blob([JSON.stringify(rows.map(t=>({track_key:t.id,title:t.title,artist:t.artist,anime:t.anime,heart:t.heart,concert:t.ticket})),null,2)],{type:'application/json'}))
  const a=document.createElement('a');a.href=url;a.download='AniQuiz-utwory.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
-export default function Catalog({data,mode,people=[],player,setPlayer,heart,attend,save,busy}){
+export default function Catalog({data,mode,people=[],player,setPlayer,heart,attend,save,busy,changeDate}){
+ const args=new URLSearchParams(location.search), panel=!mode&&args.get('panel'),gig=!mode&&args.get('gig')
+ const [stats,toggle]=useState(panel==='hearts')
  const [expanded,expand]=useState(false)
- const [view,setView]=useState('songs'),[f,set]=useState(blank),[max,limit]=useState(40),[sort,order]=useState('default')
+ const [view,setView]=useState(panel==='dates'||gig?'dates':'songs'),[f,set]=useState({...blank,...(gig?{eventId:gig}:panel==='hearts'?{mark:'heart'}:panel==='dates'?{att:'yes'}:panel==='saved'&&!data.readonly?{saved:true}:{})}),[max,limit]=useState(40),[sort,order]=useState(panel==='dates'?'year':'default')
  const concerts=(mode||view)==='dates',saved=data.saved||new Set()
  const all=useMemo(()=>index(data),[data]),{songs,dates}=all
  const rows=find(all,f,concerts,saved)
- if(sort!=='default')rows.sort((a,b)=>sort==='year'?Number(b.year)-Number(a.year):String(a[sort]||'').localeCompare(String(b[sort]||''),'pl',{numeric:true}))
+ R.useEffect(()=>{if(gig){let el=document.getElementById('gig-'+gig)?.querySelector('details');if(el){el.open=true;el.scrollIntoView?.()}}},[])
+ if(sort!=='default')rows.sort((a,b)=>sort==='year'?byDate(a,b):sort==='old'?Number(a.year)-Number(b.year)||(!a.day- !b.day)||(a.day||'').localeCompare(b.day||''):String(a[sort]||'').localeCompare(String(b[sort]||''),'pl',{numeric:true}))
  const update=patch=>{set({...f,...patch});limit(40)}
- function goto(tab,patch={}){setView(tab);set({...blank,...patch});order('default');limit(40)}
+ function goto(tab,patch={},scroll=false){setView(tab);set({...blank,...patch});order(tab==='dates'?'year':'default');limit(tab==='dates'?Infinity:40)
+ if(scroll)requestAnimationFrame(()=>document.querySelector('.catalog .aqtabs')?.scrollIntoView?.({block:'start'}))}
  function field(k,name,values,placeholder='Wszystkie'){
   const list=k+'-'+(mode||'profile')
   return <label>{name}<input type="search" value={f[k]} list={values?list:undefined} placeholder={placeholder} onChange={e=>update({[k]:e.target.value})}/>{values&&<datalist id={list}>{uniq(values).map(v=><option key={v} value={v}/>)}</datalist>}</label>
@@ -26,10 +31,11 @@ export default function Catalog({data,mode,people=[],player,setPlayer,heart,atte
   const on=data.myHearts?data.myHearts.has(t.id):t.heart
   return <button className="like" disabled={busy} aria-pressed={!!on} aria-label={(on?'Usuń serduszko · ':'Dodaj serduszko · ')+t.title} title={on?'Usuń moje serduszko':'Dodaj do moich serduszek'} onClick={()=>heart(t.id,!on)}>{on?'♥':'♡'}</button>
  }
- const totals=[['Utwory',songs.length,'songs',{}],['Serduszka',songs.filter(t=>t.heart).length,'songs',{mark:'heart'}],['Moje koncerty',dates.filter(c=>c.attended).length,'dates',{att:'yes'}],['Moja baza',saved.size,'songs',{saved:true}]]
+ const totals=[['Utwory',songs.length,'songs',{}],['Serduszka',songs.filter(t=>t.heart).length,'songs',{mark:'heart'}],[data.readonly?'Koncerty':'Moje koncerty',dates.filter(c=>c.attended).length,'dates',{att:'yes'}],['Moja baza',saved.size,'songs',{saved:true}]]
+ if(data.readonly)totals.pop()
  return <div className="catalog">
- {!mode&&<><div className="counts">{totals.map(([name,n,v,patch])=><button key={name} onClick={()=>goto(v,patch)}><strong>{n}</strong>{name}</button>)}</div>
- <window.AniPlus.Highlights R={R} data={data} goto={goto}/><div className="aqtabs"><button className={!concerts?'chosen':''} onClick={()=>goto('songs',f)}>Utwory</button><button className={concerts?'chosen':''} onClick={()=>goto('dates',f)}>Koncerty</button></div></>}
+ {!mode&&<><div className="counts">{totals.map(([name,n,v,patch])=><button key={name} aria-expanded={patch.mark?stats:undefined} onClick={()=>{if(patch.mark)toggle(!stats);else toggle(false);goto(v,patch,!patch.mark)}}><strong>{n}</strong>{name}{patch.mark?(stats?" ↑":" ↓"):""}</button>)}</div>
+ <Insights {...{songs,dates,data,goto,stats,toggle}}/><div className="aqtabs"><button className={!concerts?'chosen':''} onClick={()=>goto('songs',f)}>Utwory</button><button className={concerts?'chosen':''} onClick={()=>goto('dates',f)}>Koncerty</button></div></>}
  <div className={"filters "+(!mode&&!expanded?"compact":"")}>
  <div className="searchline"><input type="search" placeholder="Szukaj po artyście, mieście, wydarzeniu lub utworze…" aria-label="Szukaj w katalogu" value={f.q} onChange={e=>update({q:e.target.value})}/>{!mode&&<button aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?"Zwiń filtry":"Wszystkie filtry"}</button>}<button onClick={()=>{goto(mode||view);if(setPlayer)setPlayer('')}}>Wyczyść filtry</button></div>
  {field('artist','Artysta',[...dates,...songs].map(t=>t.artist),'Wszyscy wykonawcy')}
@@ -40,22 +46,24 @@ export default function Catalog({data,mode,people=[],player,setPlayer,heart,atte
  {select('att','Obecność',[['','Wszystkie'],['yes','Z obecnością'],['no','Bez obecności']])}
  {setPlayer&&<label>Profil gracza<select value={player} onChange={e=>setPlayer(e.target.value)}><option value="">Wszyscy gracze</option>{people.map(p=><option key={p.player_id} value={p.player_id}>{p.display_name}</option>)}</select></label>}
  </div>
+ {(f.exactArtist||f.exactAnime||f.eventId||f.noTicket)&&<button className="plain" onClick={()=>update({exactArtist:null,exactAnime:null,eventId:null,noTicket:false})}>{f.exactArtist||f.exactAnime||dates.find(c=>c.id===f.eventId)?.title||'Bez biletu'} ×</button>}
  <div className="aqtools"><strong aria-live="polite">{rows.length} z {concerts?dates.length:songs.length}</strong>
  {save&&<button aria-pressed={f.saved} onClick={()=>update({saved:!f.saved})}>Moja baza</button>}
  <button aria-pressed={f.mark==='heart'} onClick={()=>update({mark:f.mark==='heart'?'':'heart'})}>♥ Serduszka</button>
  <button aria-pressed={f.att==='yes'} onClick={()=>update({att:f.att==='yes'?'':'yes'})}>Potwierdzone koncerty</button>
- <select aria-label="Sortowanie" value={sort} onChange={e=>order(e.target.value)}><option value="default">Kolejność z bazy</option><option value="artist">Artysta A–Z</option><option value="title">Nazwa A–Z</option>{concerts&&<option value="year">Najnowsze</option>}</select>
+ <select aria-label="Sortowanie" value={sort} onChange={e=>order(e.target.value)}><option value="default">Kolejność z bazy</option><option value="artist">Artysta A–Z</option><option value="title">Nazwa A–Z</option>{concerts&&<><option value="year">Od najnowszych</option><option value="old">Od najstarszych</option></>}</select>
  {!concerts&&save&&<button onClick={()=>exportRows(rows)}>Pobierz JSON</button>}</div>
  {!rows.length&&<div className="noresult">Brak wyników. Zmień wyszukiwanie lub wyczyść filtry.</div>}
- {concerts?rows.slice(0,max).map(c=><div key={c.id} className="gig" id={"gig-"+c.id}><div className="gighead"><div><b>{c.artist} · {c.title}</b><small>{[c.city,c.venue,c.year].filter(Boolean).join(' · ')}</small></div>
- {c.attended&&<span className="tag">{mode?'Potwierdzono':'✓ Na mojej liście'}</span>}
+ {concerts&&<div className="yearnote">Wpisy bez dokładnej daty są na końcu danego roku.</div>}
+ {concerts?rows.slice(0,f.att==='yes'?Infinity:max).map((c,i)=><R.Fragment key={c.id}>{['old','year'].includes(sort)&&(i===0||rows[i-1].year!==c.year||!!rows[i-1].day!==!!c.day)&&<h3 className="yearline">{c.year}{!c.day?' · bez daty dziennej':''}</h3>}<div className="gig" id={"gig-"+c.id}><div className="gighead"><div><b>{c.artist} · {c.title}</b><small>{[c.city,c.venue,when(c)].filter(Boolean).join(' · ')}</small></div>
+ {c.attended&&<span className="tag">{mode||data.readonly?'Potwierdzono':'✓ Na mojej liście'}</span>}
  {attend&&!(data.myConcerts?data.myConcerts.has(c.id):c.attended)&&<button className="blue" disabled={busy} onClick={()=>attend(c.id,c.title)}>+ Dodaj obecność</button>}</div>
  {c.people.length>0&&<p>{c.people.join(' · ')}</p>}
- <window.AniPlus.Setlist R={R} c={c}/><details><summary>Do quizu ({c.songs.length})</summary>{c.songs.map((t,i)=><div className="songline" key={i}><span>{i+1}.</span><div>{t.title}<small>{[t.artist,t.anime].filter(Boolean).join(' · ')}</small></div>{like(t)}</div>)}{!c.songs.length&&<p>Brak utworów w setliście.</p>}</details></div>):
+ <window.AniPlus.Setlist R={R} c={c} readonly={data.readonly}/><details><summary>Do quizu ({c.songs.length})</summary>{c.songs.map((t,i)=><div className="songline" key={i}><span>{i+1}.</span><div>{t.title}<small>{[t.artist,t.anime].filter(Boolean).join(' · ')}</small></div>{like(t)}</div>)}{!c.songs.length&&<p>Brak utworów w setliście.</p>}</details>{changeDate&&<DateEditor c={c} change={changeDate}/>}</div></R.Fragment>):
  !!rows.length&&<div className="tracktable"><div className="tr thead"><span>Utwór</span><span>Artysta</span><span>Anime</span><span>Oznaczenia</span></div>
  {rows.slice(0,max).map(t=><div className="tr" key={t.id}><div><b>{t.title}</b><small>{[t.number?'#'+t.number:'',t.original!==t.title?t.original:''].filter(Boolean).join(' · ')}</small>
  {!!t.events.length&&<details><summary>Koncerty ({t.events.length})</summary>{t.events.map(c=><div key={c.id}>{c.title} · {c.city} {c.year}{attend&&!(data.myConcerts?data.myConcerts.has(c.id):c.attended)&&<button disabled={busy} onClick={()=>attend(c.id,c.title)}>+ Obecność</button>}</div>)}</details>}</div><div>{t.artist}</div><div>{t.anime}<small>{t.pl}</small></div>
- <div className="controls">{t.ticket&&<span className="tag">Bilet</span>}{like(t)}{save&&<button disabled={busy} title={saved.has(t.id)?'Usuń z mojej bazy':'Dodaj do mojej bazy'} onClick={()=>save(t.id,!saved.has(t.id))}>{saved.has(t.id)?'✓ W bazie':'+ Do bazy'}</button>}{data.owners?.[t.id]&&<small>{data.owners[t.id].join(' · ')}</small>}</div></div>)}</div>}
- {rows.length>max&&<button className="more" onClick={()=>limit(max+40)}>Pokaż kolejne ({rows.length-max})</button>}</div>
+ <div className="controls">{t.ticket&&<span className="tag">Bilet</span>}{data.readonly&&t.heart&&<span className="liked">♥</span>}{like(t)}{save&&<button disabled={busy} title={saved.has(t.id)?'Usuń z mojej bazy':'Dodaj do mojej bazy'} onClick={()=>save(t.id,!saved.has(t.id))}>{saved.has(t.id)?'✓ W bazie':'+ Do bazy'}</button>}{data.owners?.[t.id]&&<small>{data.owners[t.id].join(' · ')}</small>}</div></div>)}</div>}
+ {!(concerts&&f.att==="yes")&&rows.length>max&&<button className="more" onClick={()=>limit(max+40)}>Pokaż kolejne ({rows.length-max})</button>}</div>
 }
 
