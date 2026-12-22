@@ -454,7 +454,7 @@ export default function Home({roster}) {
 
   const getLiveUrl = () => {
     if (typeof window === "undefined" || !liveCode) return "";
-    return `${window.location.origin}${window.location.pathname}?live=${liveCode}`;
+    return `${window.location.origin}/na-zywo/?live=${liveCode}`;
   };
 
   const copyLiveLink = async () => {
@@ -1085,7 +1085,7 @@ export default function Home({roster}) {
               </button>
               <a
                 className="secondary projectorLink"
-                href={`?live=${liveCode}`}
+                href={`/na-zywo/?live=${liveCode}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >

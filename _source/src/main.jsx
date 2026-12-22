@@ -9,7 +9,7 @@ import Home,{freshPlayers} from './page'
 import Live from './live'
 import {db,ok,demo} from './db'
 import './account.css'
-const params=new URLSearchParams(location.search)
+import {route as params} from './navigation'
 const avatar=p=>p.custom_avatar?db.storage.from('aq-avatars').getPublicUrl(p.custom_avatar).data.publicUrl+'?v='+stamp:p.ani_avatar||''
 const stamp=Date.now()
 const root=createRoot(document.getElementById('root'))
@@ -28,9 +28,9 @@ function Auth(){
    else info('Sprawdź pocztę i potwierdź konto. Potem zaloguj się tutaj.')
   }catch(err){info(err.status===429?'Za dużo prób. Odczekaj kilka minut.':'Nie udało się zalogować. Sprawdź nick lub e-mail i hasło.')}finally{wait(false)}
  }
- return <div className="account"><a href="../">← Portal AniQuiz</a><section><small>ANIQUIZ / KONTO GRACZA</small>{signup?<Join login={()=>{set(false);info('')}}/>:<><h1>Zaloguj się</h1><form onSubmit={submit}><label>Nick gracza lub e-mail<input name="email" autoComplete="username" required/></label><label>Hasło<input name="password" type="password" autoComplete="current-password" required/></label><button disabled={busy}>Zaloguj się</button></form><p role="status">{msg}</p><button className="plain" onClick={()=>{set(true);info('')}}>Załóż konto</button><details><summary>Odzyskiwanie konta z adresem e-mail</summary><window.AniPlus.Password R={R} db={db}/></details></>}</section><Watch/></div>
+ return <div className="account"><a href="../">← Portal AniQuiz</a><section><small>ANIQUIZ / KONTO GRACZA</small>{signup?<Join login={()=>{history.replaceState(null,'','/logowanie/');document.title='Logowanie · AniQuiz';set(false);info('')}}/>:<><h1>Zaloguj się</h1><form onSubmit={submit}><label>Nick gracza lub e-mail<input name="email" autoComplete="username" required/></label><label>Hasło<input name="password" type="password" autoComplete="current-password" required/></label><button disabled={busy}>Zaloguj się</button></form><p role="status">{msg}</p><button className="plain" onClick={()=>{history.replaceState(null,'','/rejestracja/');document.title='Rejestracja · AniQuiz';set(true);info('')}}>Załóż konto</button><details><summary>Odzyskiwanie konta z adresem e-mail</summary><window.AniPlus.Password R={R} db={db}/></details></>}</section><Watch/></div>
 }
-function Watch(){return <form className="watch" method="get"><input aria-label="Kod gry" placeholder="Kod gry na żywo" name="live" required pattern="[a-zA-Z0-9]{6,12}"/><button>Oglądaj</button></form>}
+function Watch(){return <form className="watch" action="/na-zywo/" method="get"><input aria-label="Kod gry" placeholder="Kod gry na żywo" name="live" required pattern="[a-zA-Z0-9]{6,12}"/><button>Oglądaj</button></form>}
 async function upload(file,user){
  if(!file||!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>5242880)throw Error('Wybierz JPG, PNG lub WebP do 5 MB.')
  const img=await createImageBitmap(file),size=Math.min(img.width,img.height)
@@ -78,10 +78,10 @@ function Profile({profiles,me,user,role,claims,initial,target}){
  const admin=role==='admin', tools=admin&&section==='admin',settings=section==='settings'||params.has('reset')
  async function changeDate(g,d){await ok(db.rpc('aq_date',{g,d}));const calendar={...data.calendar};calendar[g]=d?{first_day:d,last_day:d}:null;set({...data,calendar})}
  const bar=<div className="actions"><span className="over">AniQuiz / {tools?'Administracja':settings?'Ustawienia':'Profil gracza'}</span><Dashboard {...{profiles,me,user,role,claims}}/></div>
- if(target&&data?.readonly)return <div className="account wide">{bar}<section className="identity"><article><Face me={target}/><div><small>PROFIL GRACZA</small><h1>{target.name}</h1><Names p={target}/></div></article><a href="?profil">Mój profil →</a></section>{admin&&<EditName p={target}/>}<Catalog data={data} changeDate={admin?changeDate:null}/></div>
+ if(target&&data?.readonly)return <div className="account wide">{bar}<section className="identity"><article><Face me={target}/><div><small>PROFIL GRACZA</small><h1>{target.name}</h1><Names p={target}/></div></article><a href="/profil/">Mój profil →</a></section>{admin&&<EditName p={target}/>}<Catalog data={data} changeDate={admin?changeDate:null}/></div>
  return <div className="account wide">{bar}
- {settings&&<><a href="?profil">← Mój profil</a><window.AniPlus.Password R={R} db={db} user={user}/></>}
- {tools&&<><a href="?profil">← Mój profil</a><h1>Administracja</h1><Invites/><h2>Zgłoszenia i setlisty</h2><a href="../?tab=admin">Przejrzyj zgłoszenia w portalu →</a><p>Zgłoszenia oczekują w portalu. Program z obsługą kolejki odbiera je podczas synchronizacji.</p>{data&&<window.AniPlus.Profile R={R} data={data} profiles={profiles}/>}</>}
+ {settings&&<><a href="/profil/">← Mój profil</a><window.AniPlus.Password R={R} db={db} user={user}/></>}
+ {tools&&<><a href="/profil/">← Mój profil</a><h1>Administracja</h1><Invites/><h2>Zgłoszenia i setlisty</h2><a href="../?tab=admin">Przejrzyj zgłoszenia w portalu →</a><p>Zgłoszenia oczekują w portalu. Program z obsługą kolejki odbiera je podczas synchronizacji.</p>{data&&<window.AniPlus.Profile R={R} data={data} profiles={profiles}/>}</>}
  {!me&&!role&&sessionStorage.getItem('aniquiz_role')==='admin'&&<section><h2>Panel prowadzącego</h2><p>Przypisz profil L3SIU i uprawnienia administratora do konta {user.email}. Wymaga aktywnej sesji administratora portalu.</p><button disabled={busy} onClick={()=>confirm('Przypisać profil L3SIU i uprawnienia administratora do '+user.email+'?')&&run(()=>ok(db.functions.invoke('aq-organizer',{body:{portal:sessionStorage.getItem('aniquiz_token')}})),true)}>Połącz L3SIU z kontem</button></section>}
  {!role&&!params.has('profil')&&<p>Aby prowadzić grę, zaloguj się też jako administrator w portalu i wróć tutaj w tej samej karcie.</p>}
  {section==='live'&&<Watch/>}
@@ -97,11 +97,12 @@ function Profile({profiles,me,user,role,claims,initial,target}){
  {tools&&<Watch/>}</div>
 }
 async function boot(){
- if(!window.isSecureContext)return <div className="account"><h1>Wymagane HTTPS</h1><a href={'https://aniquiz.pl/randomizer/'+location.search}>Otwórz bezpieczne połączenie</a></div>
+ if(!window.isSecureContext)return <div className="account"><h1>Wymagane HTTPS</h1><a href={'https://aniquiz.pl'+location.pathname+location.search}>Otwórz bezpieczne połączenie</a></div>
  if(params.has('live'))return <Live/>
  if(demo){window.aqHost='demo';return <Home roster={freshPlayers()}/>}
  const {session}=await ok(db.auth.getSession())
  if(!session)return <Auth/>
+ if(['/logowanie/','/rejestracja/'].includes(location.pathname)){history.replaceState(null,'','/profil/');document.title='Profil gracza · AniQuiz'}
  const user=session.user;window.aqTitleUser=user.id
  const role=(await ok(db.from('aq_roles').select('kind').maybeSingle()))?.kind
  const profiles=await directory()

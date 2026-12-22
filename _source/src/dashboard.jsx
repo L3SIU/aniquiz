@@ -1,10 +1,11 @@
 import {useEffect,useRef,useState} from 'react'
 import {clean} from './search.mjs'
 import {db,ok} from './db'
-const base=()=>document.getElementById('root')?'./':'./randomizer/'
-const profile=()=>base()+'?profil'
+import {pathFor} from './routes.mjs'
+import {route} from './navigation'
+const profile=()=>pathFor('profile')
 const portal=()=>document.getElementById('root')?'../':'./'
-export const route=new URLSearchParams(location.search)
+export {route}
 export const section=route.get('panel')
 export async function directory(){
  const rows=await ok(db.from('aq_profiles').select('id,name,nickname,aka,mal,mal_avatar,ani_handle,preset,ani_avatar,custom_avatar,anilist,legacy_id'))
@@ -35,8 +36,8 @@ export function Dashboard({profiles=[],me,user,role,claims=[]}){
  useEffect(()=>{if(role==='admin')db.from('aq_encore').select('id',{head:true,count:'exact'}).eq('status','pending').then(r=>count(r.count||0))},[role])
  const term=clean(q)
  const list=profiles.filter(p=>term.split(' ').every(w=>clean([p.name,p.handle,p.mal,...(p.aka||[])]).includes(w))).sort((a,b)=>Number(clean(b.name)===term)-Number(clean(a.name)===term))
- const url=p=>profile()+(p.id===me?.id?'':'&player='+encodeURIComponent(p.id))
- const jump=(k,label,icon)=> <a href={profile()+k}><span>{icon}</span>{label}</a>
+ const url=p=>profile()+(p.id===me?.id?'':'?player='+encodeURIComponent(p.id))
+ const jump=(k,label,icon)=> <a href={pathFor(k)}><span>{icon}</span>{label}</a>
  const total=pending+claims.length
  return <div className="dash" ref={box} onKeyDown={e=>{if(e.key==='Escape'){show('');input.current?.blur()}}}>
  {me&&<div className="lookup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
@@ -46,14 +47,14 @@ export function Dashboard({profiles=[],me,user,role,claims=[]}){
  {menu==='search'&&<div className="fly" role="listbox" id="aqresults">{!list.length&&<p>Nie znaleziono gracza</p>}{list.map((p,i)=><a id={'match'+i} key={p.id} href={url(p)} role="option" aria-selected={i===active}><Face p={p}/><div><b>{p.name}</b><small>{[p.handle&&'@'+p.handle,p.mal&&'MAL · '+p.mal,...p.aka||[]].filter(Boolean).join(' · ')}</small></div></a>)}</div>}</div>}
  {!user?<a href={profile()}>Konto gracza</a>:<><button className="userdrop" aria-label="Menu konta" aria-expanded={menu==='account'} onClick={()=>show(menu==='account'?'':'account')}><Face p={me}/>{role==='admin'&&total>0&&<b>{total}</b>}⌄</button>
  {menu==='account'&&<div className="fly userlinks"><strong>{me?.name||'Konto AniQuiz'}</strong>
- {jump('','Mój profil','♙')}{me&&<>{jump('&panel=hearts','Serduszka i statystyki','♥')}{me.legacy_id&&jump('&panel=spotify','Import ze Spotify','♫')}{jump('&panel=dates','Moje koncerty','♫')}{jump('&panel=saved','Moja baza','☆')}
+ {jump('profile','Mój profil','♙')}{me&&<>{jump('hearts','Serduszka i statystyki','♥')}{me.legacy_id&&jump('spotify','Import ze Spotify','♫')}{jump('dates','Moje koncerty','♫')}{jump('saved','Moja baza','☆')}
  <button onClick={()=>{show('search');input.current?.focus()}}>⌕　Gracze</button></>}
  <a href={portal()}>▤　Portal</a><a href={portal()+'?tab=requests'}>＋　Zgłoś utwór lub poprawkę</a>
- <a href={base()}>⚑　Licznik punktów</a>
- {jump('&panel=live','Oglądaj grę','▶')}
- {jump('&panel=settings','Ustawienia konta','⚙')}
- {role==='admin'&&jump('&panel=admin','Administracja'+(total?' · '+total:''),'◆')}
- <button onClick={async()=>{await db.auth.signOut({scope:'local'});location.href=profile()}}>↪　Wyloguj</button></div>}</>}
+ <a href={pathFor('counter')}>⚑　Licznik punktów</a>
+ {jump('live','Oglądaj grę','▶')}
+ {jump('settings','Ustawienia konta','⚙')}
+ {role==='admin'&&jump('admin','Administracja'+(total?' · '+total:''),'◆')}
+ <button onClick={async()=>{await db.auth.signOut({scope:'local'});location.href=pathFor("login")}}>↪　Wyloguj</button></div>}</>}
  </div>
 }
 export async function visitor(data,p){

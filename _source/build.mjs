@@ -8,3 +8,11 @@ if(process.argv.includes('--preview')){
  for(const file of ['catalog.js','sidebar.js','ani_quiz_logo.webp','theme.css'])await copyFile('www/'+file,dir+file)
  await build({...config,entryPoints:['preview/main.jsx'],outfile:dir+'randomizer/app.js'})
 }
+
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {pages} from './src/routes.mjs'
+const shell=await readFile('www/randomizer/index.html','utf8')
+for(const [slug,title] of Object.values(pages)){
+ await mkdir('www/'+slug,{recursive:true})
+ await writeFile('www/'+slug+'/index.html',shell.replace(/<title>.*?<\/title>/,'<title>'+title+' · AniQuiz</title>'))
+}

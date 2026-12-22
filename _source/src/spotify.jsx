@@ -49,9 +49,9 @@ export default function Spotify({data,me}){
  const q=clean(query)
  const visible=rows.filter(r=>(filter==='all'||filter===r.kind||filter==='selected'&&choices.has(r.i))&&(!q||matches(clean([r.title,r.artist]),q)))
  return <section className="spot">
- <a href="?profil&panel=hearts">← Moje serduszka</a>
+ <a href="/serduszka/">← Moje serduszka</a>
  <h1>Import ze Spotify</h1>
- {done?<div role="status"><h2>Dodano ♥ {done.added}</h2><p>Już polubione · {done.existing} {done.missing>0&&' · Niedostępne w katalogu · '+done.missing}</p><a href="?profil&panel=hearts">Zobacz wszystkie serduszka →</a></div>:<>
+ {done?<div role="status"><h2>Dodano ♥ {done.added}</h2><p>Już polubione · {done.existing} {done.missing>0&&' · Niedostępne w katalogu · '+done.missing}</p><a href="/serduszka/">Zobacz wszystkie serduszka →</a></div>:<>
  <p>Plik zostaje na Twoim urządzeniu. Po zatwierdzeniu wybrane serduszka będą widoczne na profilu {me.name}. Zachowasz dotychczasowe oznaczenia.</p>
  <details open={!file}><summary>Skąd wziąć plik?</summary>
  <ol><li>Otwórz <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noreferrer">ustawienia prywatności Spotify ↗</a> i poproś o pobranie danych konta.</li>

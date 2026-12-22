@@ -2,7 +2,7 @@
 <!-- AniQuiz WEBSITE for GitHub Pages. Replace the repository root index.html with this file. This is not the Supabase Edge Function. -->
 <html lang="pl">
 <head>
-<script>if(/^#access_token=/.test(location.hash))location.replace('./randomizer/?profil'+(new URLSearchParams(location.hash.slice(1)).get('type')==='recovery'?'&reset':'')+location.hash)</script>
+<script>if(/^#access_token=/.test(location.hash))location.replace((new URLSearchParams(location.hash.slice(1)).get('type')==='recovery'?'/ustawienia/?reset':'/profil/')+location.hash)</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17191d">
@@ -21,7 +21,7 @@
 
     <section id="loginView" class="card login">
       <h2>Dostęp do biblioteki</h2>
-      <p class="muted">Podaj hasło widza lub administratora. </p><p><a href="./randomizer/?profil">Zaloguj się na konto gracza</a> · <a href="./randomizer/?profil&signup">Załóż konto</a></p>
+      <p class="muted">Podaj hasło widza lub administratora. </p><p><a href="/logowanie/">Zaloguj się na konto gracza</a> · <a href="/rejestracja/">Załóż konto</a></p>
       <form id="loginForm" class="stack">
         <label>Hasło<input id="password" type="password" autocomplete="current-password" required></label>
         <button class="primary" type="submit">Zaloguj się</button>
@@ -86,7 +86,7 @@
     // never place a Supabase Secret/service-role key in this file.
     const API_BASE = "https://ywcckuiukerosgtsiwsr.supabase.co/functions/v1/aniquiz-api";
     const PUBLISHABLE_KEY = "sb_publishable_PCUAZcxHG8eX8R8VlEob3Q_DzAFystB";
-  </script><script src="./sidebar.js"></script><script src="./plus.js"></script><script src="./catalog.js"></script><script>
+  </script><script src="./sidebar.js?v=paths"></script><script src="./plus.js?v=paths"></script><script src="./catalog.js?v=paths"></script><script>
     const $ = (id) => document.getElementById(id);
     const state = { token: sessionStorage.getItem("aniquiz_token"), role: sessionStorage.getItem("aniquiz_role"), playerToken: localStorage.getItem("aniquiz_player_token"), playerId: Number(localStorage.getItem("aniquiz_player_id")) || null, playerName: localStorage.getItem("aniquiz_player_name") || "", data: null };
     const esc = (value) => String(value ?? "").replace(/[&<>"']/gu, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));

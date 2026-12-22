@@ -1,3 +1,4 @@
+import {route} from './navigation'
 import {Insights,DateEditor,when,byDate} from './insights'
 import * as R from 'react'
 import {useState,useMemo} from 'react'
@@ -10,7 +11,7 @@ function exportRows(rows){
  const a=document.createElement('a');a.href=url;a.download='AniQuiz-utwory.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
 export default function Catalog({data,mode,people=[],player,setPlayer,heart,attend,save,busy,changeDate}){
- const args=new URLSearchParams(location.search), panel=!mode&&args.get('panel'),gig=!mode&&args.get('gig')
+ const args=route, panel=!mode&&args.get('panel'),gig=!mode&&args.get('gig')
  const [selected,open]=useState(null)
  const [stats,toggle]=useState(panel==='hearts')
  const [expanded,expand]=useState(false)
@@ -44,7 +45,7 @@ export default function Catalog({data,mode,people=[],player,setPlayer,heart,atte
  return <div className="catalog">
  {selected&&<window.AniPlus.Setlist key={selected.id} R={R} c={selected} readonly={data.readonly} close={()=>open(null)}/>}
  {!mode&&<><div className="counts pair">{totals.map(([name,n,v,patch])=><button key={name} aria-expanded={patch.mark?stats:undefined} onClick={()=>{if(patch.mark)toggle(!stats);else toggle(false);goto(v,patch,!patch.mark)}}><strong>{n}</strong>{name}{patch.mark?(stats?" ↑":" ↓"):""}</button>)}</div>
- {!data.readonly&&heart&&<a className="spotLink" href="?profil&amp;panel=spotify">♥ Importuj ze Spotify</a>}<Insights {...{songs,dates,data,goto,stats,toggle}}/><div className="aqtabs"><button className={!concerts?'chosen':''} onClick={()=>goto('songs',{q:f.q})}>Utwory</button><button className={concerts?'chosen':''} onClick={()=>goto('dates',{q:f.q})}>Koncerty</button></div></>}
+ {!data.readonly&&heart&&<a className="spotLink" href="/spotify/">♥ Importuj ze Spotify</a>}<Insights {...{songs,dates,data,goto,stats,toggle}}/><div className="aqtabs"><button className={!concerts?'chosen':''} onClick={()=>goto('songs',{q:f.q})}>Utwory</button><button className={concerts?'chosen':''} onClick={()=>goto('dates',{q:f.q})}>Koncerty</button></div></>}
  <details className="encore"><summary>Język tytułów · {pref.song==='original'?'oryginalne utwory':'utwory po angielsku'} · {pref.anime==='original'?'anime w romaji':pref.anime==='pl'?'anime po polsku':'anime po angielsku'}</summary>
  <div className="actions"><label>Utwory<select value={pref.song||'en'} onChange={e=>titlePref('song',e.target.value)}><option value="en">Angielskie</option><option value="original">Oryginalne</option></select></label>
  <label>Anime<select value={pref.anime||'en'} onChange={e=>titlePref('anime',e.target.value)}><option value="en">Angielskie</option><option value="original">Oryginalne (romaji)</option><option value="pl">Polskie</option></select></label></div>

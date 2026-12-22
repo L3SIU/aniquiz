@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {db,ok} from './db'
 import {url,key} from './config'
-const params=new URLSearchParams(location.search)
+import {route as params} from './navigation'
 const invite=new URLSearchParams(location.hash.slice(1)).get('invite')
 const label=p=>p.nick+(p.handle!==p.nick?' · '+p.handle:'')
 const find=(rows,s)=>rows.find(p=>[p.nick,p.handle,label(p),String(p.ani||'-')].some(x=>x.toLowerCase()===s.trim().replace(/^https?:\/\/(www\.)?anilist\.co\/user\//i,'').split(/[/?#]/)[0].toLowerCase()))
@@ -15,7 +15,7 @@ export function Invites(){
  async function issue(e){
  e.preventDefault();wait(true)
  const id=new FormData(e.target).get('pid')
- try{const t=await ok(db.rpc('aq_invite',{pid:id}));set(location.origin+location.pathname+'?profil&signup&pid='+id+'#invite='+t)}
+ try{const t=await ok(db.rpc('aq_invite',{pid:id}));set(location.origin+'/rejestracja/?pid='+id+'#invite='+t)}
  catch{set('Nie udało się utworzyć linku. Odśwież listę i sprawdź, czy profil jest wolny.')}finally{wait(false)}
  }
  return <section><h2>Zaproszenia graczy</h2><p>Wyślij link prywatnie właściwej osobie. Pozwala ustawić hasło bez AniList i e-maila. Działa raz przez 24 godziny. Kolejny link unieważnia poprzedni dla tego gracza.</p>
@@ -42,11 +42,11 @@ export function Join({login}){
  const {code}=await r.json()
  if(!r.ok||code!=='ok')return info(({missing:'Nie widzę kodu w opisie AniList. Zapisz opis, odczekaj chwilę i spróbuj ponownie.',expired:'Profil jest już zajęty lub link stracił ważność. Zaloguj się albo poproś o nowy link.',password:'Hasło zostało odrzucone. Spróbuj dłuższego hasła z cyframi i literami.'})[code]||'Usługa jest chwilowo niedostępna. Spróbuj ponownie lub poproś administratora o link.')
  sessionStorage.removeItem('aq-proof-'+p.pid)
- history.replaceState(null,'','?profil')
+ history.replaceState(null,'','/profil/')
  try{
  const player=(await ok(db.rpc('aq_join_list'))).find(x=>x.pid===p.pid)
  await ok(db.auth.signInWithPassword({email:player.login,password}))
- location.replace('?profil')
+ location.replace('/profil/')
  }catch{login();alert('Konto utworzone. Zaloguj się nickiem i hasłem.')}
  }catch{info('Przerwano połączenie. Odśwież stronę i sprawdź, czy możesz się zalogować.')}finally{wait(false)}
  }

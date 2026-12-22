@@ -47,7 +47,7 @@ function Setlist({R,c,readonly,close}){
  full?.source&&link(full.source,'Źródło · setlist.fm ↗'),
  link('https://www.setlist.fm/search?query='+encodeURIComponent([c.artist,c.title,c.city,c.year].filter(Boolean).join(' ')),'Szukaj na setlist.fm ↗'),
  pending&&h('p',null,'Twoja propozycja czeka na decyzję administratora.'),
- readonly?null:!account?h('a',{href:'./randomizer/?profil&gig='+encodeURIComponent(c.id)},'Dodaj z profilu gracza'):rows&&h('section',{className:'editlist'},h('h3',null,admin?(full?'Edytuj setlistę':'Dodaj setlistę'):pending?'Popraw propozycję':full?'Zaproponuj poprawkę':'Dodaj setlistę'),
+ readonly?null:!account?h('a',{href:'/profil/?gig='+encodeURIComponent(c.id)},'Dodaj z profilu gracza'):rows&&h('section',{className:'editlist'},h('h3',null,admin?(full?'Edytuj setlistę':'Dodaj setlistę'):pending?'Popraw propozycję':full?'Zaproponuj poprawkę':'Dodaj setlistę'),
  h('form',{onSubmit:submit,key:draft?.id},h('label',null,'Pełny program · jeden tytuł w wierszu',h('textarea',{rows:7,name:'songs',maxLength:16000,defaultValue:draft?.songs})),
  h('label',null,'Link do koncertu na setlist.fm',h('input',{name:'source',type:'url',maxLength:600,defaultValue:draft?.source})),
  h('button',{disabled:msg==='Zapisywanie…'},admin?'Opublikuj':'Wyślij do akceptacji'),h('p',{role:'status'},msg))))))
@@ -70,7 +70,7 @@ function Password({R,db,user}){
  async function submit(e){
  e.preventDefault();const f=new FormData(e.target)
  try{
- if(!user){await ok(db.auth.resetPasswordForEmail(f.get('email'),{redirectTo:new URL('?profil&reset',location.href).href}));info('Sprawdź pocztę i otwórz link do zmiany hasła.')}
+ if(!user){await ok(db.auth.resetPasswordForEmail(f.get('email'),{redirectTo:new URL('/ustawienia/?reset',location.href).href}));info('Sprawdź pocztę i otwórz link do zmiany hasła.')}
  else{const password=f.get('password'),email=(f.get('email')||'').trim()
  if(!password&&!email)return info('Podaj nowe hasło lub adres.')
  await ok(db.auth.updateUser({...(email?{email}:{}),...(password?{password}:{})}));info(email?'Sprawdź pocztę i potwierdź zmianę.':'Hasło zmienione.');e.target.reset()}
