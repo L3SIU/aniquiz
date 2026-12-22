@@ -1,0 +1,12 @@
+.account{width:min(92%,460px);margin:5vh auto 90px;line-height:1.55;overflow-wrap:anywhere}
+.account section,.account .watch{margin-top:24px;padding:24px}
+.account h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:8px 0 15px}
+.account p{color:#c3c4d2;margin:6px 0 14px}
+.account a{font-weight:bold;text-decoration:none;color:#9fc5ff}
+.account button:disabled{opacity:.55}
+.account .watch,.account article,.account .actions{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.account article,.account .actions{flex-wrap:wrap}
+.account article{padding:14px 0;border-bottom:1px solid var(--border)}
+.account article>div{flex:1;min-width:130px}
+.account article p{margin:0;font-size:14px}
+.account [role=alert]{position:sticky;top:8px;background:#57283c;padding:12px;border-radius:12px;z-index:5}
