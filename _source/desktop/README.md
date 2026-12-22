@@ -1,0 +1,8 @@
+# AniQuiz · kolejka zgłoszeń
+Zmiana po stronie portalu jest aktywna. Nie potrzeba łącznika Windows ani nowego sekretu.
+
+1. W quiz_server.py utwórz jedną instancję RequestQueue z aq_requests.py. Przekaż ścieżkę JSON w prywatnym katalogu danych aplikacji dla bieżącego projektu oraz funkcję sync_call(body), która korzysta z istniejącego klienta synchronizacji, z limitem czasu. Nie umieszczaj kluczy w kodzie ani w JS.
+2. Przy starcie, w istniejącym wątku synchronizacji, wywołaj queue.accept_sync(response) po udanym sync_download. Pole requests ma wersję 1 i tablice tracks (track_missing) oraz other (korekty). Błąd kolejki nie może przerywać synchronizacji biblioteki.
+3. W lokalnym API programu dodaj GET /api/online/requests zwracający queue.read() i POST pod tym samym adresem zwracający queue.read(refresh=True). POST używa akcji sync_requests. Stosuj istniejące uwierzytelnianie operatora, ogranicz dostęp do lokalnego interfejsu programu, wyklucz z API widza, pilota i LAN. Po wyłączeniu synchronizacji nie udostępniaj cache. Nie przesyłaj danych dostępowych do przeglądarki.
+4. Dołącz requests.js na końcu library_ui.js i odśwież wersję zasobu. Moduł pobiera listę przy starcie UI i dodaje ją w widoku Pobierz utwory. Zachowuje standardowy wybór wariantu, kontrolę duplikatów i pobieranie przez AnimeThemes. Przy wielu dopasowaniach użytkownik wybiera wynik.
+5. Odbiór paczki nie zmienia statusów w portalu. Kluczem pozycji jest request_id. Pusty poprawny zestaw usuwa stare pozycje z cache. Przy błędzie pozostaw ostatni poprawny zestaw z oznaczeniem offline. Nie pobieraj plików z linków podanych przez użytkowników.

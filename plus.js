@@ -1,7 +1,7 @@
 window.AniPlus=(()=>{
 const url="https://ywcckuiukerosgtsiwsr.supabase.co", key="sb_publishable_PCUAZcxHG8eX8R8VlEob3Q_DzAFystB";
 let client,account,admin=false,cache
-function setup(db,me,role){client=db;account=me;admin=role==='admin';cache=null}
+function setup(db,me,role){client=db;account=me;admin=role==='admin';refresh()}
 async function ok(p){const r=await p;if(r.error)throw r.error;return r.data}
 async function lists(){
  if(client)return ok(client.from('aq_encore').select('*').in('status',['pending','published']))
@@ -18,8 +18,14 @@ function useLists(R){
  return rows
 }
 function refresh(){cache=null;window.dispatchEvent(new Event('aq-refresh'))}
-function Setlist({R,c,readonly}){
- const h=R.createElement,rows=useLists(R),[open,toggle]=R.useState(false),[msg,info]=R.useState('')
+function Setlist({R,c,readonly,close}){
+ const ref=R.useRef(null)
+ R.useEffect(()=>{const dialog=ref.current
+ if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')
+ const onKey=e=>{if(e.key==='Escape')close()}
+ document.addEventListener('keydown',onKey)
+ return ()=>{document.removeEventListener('keydown',onKey);dialog.close?.()}},[])
+ const h=R.createElement,rows=useLists(R),[msg,info]=R.useState('')
  const full=rows&&rows.find(x=>x.gig===c.id&&x.status==='published')
  const pending=rows&&rows.find(x=>x.gig===c.id&&x.status==='pending'&&x.author===account?.id)
  const draft=pending||full
@@ -32,17 +38,19 @@ function Setlist({R,c,readonly}){
  if(link&&!/^https:\/\/(www\.)?setlist\.fm\/setlist\/[a-zA-Z0-9_/-]+\.html$/.test(link))return info('Wklej bezpośredni adres koncertu z setlist.fm.')
  try{info('Zapisywanie…');await ok(client.rpc('aq_propose',{g:c.id,tracks,link}));refresh();info(admin?'Opublikowano':'Wysłano do akceptacji')}catch{info('Nie udało się zapisać. Sprawdź profil i link.')}
  }
- return h('details',{onToggle:e=>toggle(e.currentTarget.open)},h('summary',null,'Pełna setlista ',list.length?'('+list.length+')':full?'· setlist.fm':''),
- open&&h('div',{className:'encore'},
+ return h('dialog',{className:'sidepanel',ref,'aria-labelledby':'setlistTitle',onCancel:close,onClick:e=>{if(e.target===ref.current)close()}},
+ h('div',{className:'panelbody'},
+ h('header',null,h('div',null,h('small',null,'PEŁNA SETLISTA'),h('h2',{id:'setlistTitle'},c.artist),h('p',null,[c.title,c.city,c.year].filter(Boolean).join(' · '))),h('button',{'aria-label':'Zamknij panel',onClick:close},'×')),
+ h('div',{className:'encore'},
  rows===false?h('p',null,'Nie udało się pobrać setlist.',h('button',{onClick:refresh},'Ponów')):!rows?'Wczytywanie…':
  list.length?h('ol',null,list.map((s,i)=>h('li',{key:i},s))):id?link(full.source,h('img',{loading:'lazy',alt:'Zobacz setlistę na setlist.fm',src:'https://www.setlist.fm/widgets/setlist-image-v1?id='+id})):h('p',null,'Brak pełnej listy. Znasz kolejność utworów?'),
  full?.source&&link(full.source,'Źródło · setlist.fm ↗'),
  link('https://www.setlist.fm/search?query='+encodeURIComponent([c.artist,c.title,c.city,c.year].filter(Boolean).join(' ')),'Szukaj na setlist.fm ↗'),
  pending&&h('p',null,'Twoja propozycja czeka na decyzję administratora.'),
- readonly?null:!account?h('a',{href:'./randomizer/?profil&gig='+encodeURIComponent(c.id)},'Dodaj z profilu gracza'):rows&&h('details',null,h('summary',null,admin?'Edytuj i opublikuj':pending?'Popraw propozycję':'Zaproponuj setlistę'),
+ readonly?null:!account?h('a',{href:'./randomizer/?profil&gig='+encodeURIComponent(c.id)},'Dodaj z profilu gracza'):rows&&h('section',{className:'editlist'},h('h3',null,admin?(full?'Edytuj setlistę':'Dodaj setlistę'):pending?'Popraw propozycję':full?'Zaproponuj poprawkę':'Dodaj setlistę'),
  h('form',{onSubmit:submit,key:draft?.id},h('label',null,'Pełny program · jeden tytuł w wierszu',h('textarea',{rows:7,name:'songs',maxLength:16000,defaultValue:draft?.songs})),
  h('label',null,'Link do koncertu na setlist.fm',h('input',{name:'source',type:'url',maxLength:600,defaultValue:draft?.source})),
- h('button',{disabled:msg==='Zapisywanie…'},admin?'Opublikuj':'Wyślij do akceptacji'),h('p',{role:'status'},msg)))))
+ h('button',{disabled:msg==='Zapisywanie…'},admin?'Opublikuj':'Wyślij do akceptacji'),h('p',{role:'status'},msg))))))
 }
 function Profile({R,data,profiles}){
  const h=R.createElement,rows=useLists(R),[msg,info]=R.useState('')
@@ -50,18 +58,8 @@ function Profile({R,data,profiles}){
  async function review(entry,approve){
  try{await ok(client.rpc('aq_review',{entry,approve}));refresh();info(approve?'Opublikowano':'Odrzucono')}catch{info('Odśwież kolejkę i spróbuj ponownie.')}
  }
- async function pack(download){
- try{
- const ticket=await ok(client.rpc('aq_package'))
- if(!download){location.href='aniquiz://requests/'+ticket;return info('Jeśli program się nie otworzył, zainstaluj łącznik lub pobierz plik.')}
- const r=await fetch(url+'/rest/v1/rpc/aq_download',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({ticket})})
- if(!r.ok)throw Error()
- const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download='AniQuiz-zgloszenia.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
- }catch{info('Nie udało się utworzyć paczki. Sprawdź dostęp administratora.')}
- }
  return admin?h('div',{className:'encore'},
- h('button',{onClick:()=>pack(false)},'Otwórz zgłoszenia w AniQuiz'),h('button',{onClick:()=>pack(true)},'Pobierz JSON'),h('a',{href:'../AniQuiz.py',download:'AniQuiz.py'},'Łącznik Windows · Python 3'),
- h('small',null,'Pierwsze uruchomienie · pobierz łącznik, uruchom w Pythonie 3 i wskaż lokalny program AniQuiz. Paczka zawiera opisy zgłoszeń. Link działa raz przez 5 minut.'),h('p',{role:'status'},msg),h('details',null,h('summary',null,'Propozycje setlist ',rows?'('+pending.length+')':'· brak połączenia'),
+ h('p',{role:'status'},msg),h('details',null,h('summary',null,'Propozycje setlist ',rows?'('+pending.length+')':'· brak połączenia'),
  h('button',{onClick:refresh},'Odśwież'),pending.map(x=>h('section',{key:x.id},h('strong',null,data.concerts.find(c=>c[0]===x.gig)?.slice(1,4).join(' · '),' · ',profiles?.find(p=>p.id===x.author)?.name||'Gracz'),
  h('ol',null,x.songs.split('\n').filter(Boolean).map((s,i)=>h('li',{key:i},s))),
  x.source&&h('a',{href:x.source,target:'_blank',rel:'noreferrer'},'Zweryfikuj źródło ↗'),
