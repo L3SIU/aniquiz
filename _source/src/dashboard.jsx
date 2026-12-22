@@ -46,7 +46,7 @@ export function Dashboard({profiles=[],me,user,role,claims=[]}){
  {menu==='search'&&<div className="fly" role="listbox" id="aqresults">{!list.length&&<p>Nie znaleziono gracza</p>}{list.map((p,i)=><a id={'match'+i} key={p.id} href={url(p)} role="option" aria-selected={i===active}><Face p={p}/><div><b>{p.name}</b><small>{[p.handle&&'@'+p.handle,p.mal&&'MAL · '+p.mal,...p.aka||[]].filter(Boolean).join(' · ')}</small></div></a>)}</div>}</div>}
  {!user?<a href={profile()}>Konto gracza</a>:<><button className="userdrop" aria-label="Menu konta" aria-expanded={menu==='account'} onClick={()=>show(menu==='account'?'':'account')}><Face p={me}/>{role==='admin'&&total>0&&<b>{total}</b>}⌄</button>
  {menu==='account'&&<div className="fly userlinks"><strong>{me?.name||'Konto AniQuiz'}</strong>
- {jump('','Mój profil','♙')}{me&&<>{jump('&panel=hearts','Serduszka i statystyki','♥')}{jump('&panel=dates','Moje koncerty','♫')}{jump('&panel=saved','Moja baza','☆')}
+ {jump('','Mój profil','♙')}{me&&<>{jump('&panel=hearts','Serduszka i statystyki','♥')}{me.legacy_id&&jump('&panel=spotify','Import ze Spotify','♫')}{jump('&panel=dates','Moje koncerty','♫')}{jump('&panel=saved','Moja baza','☆')}
  <button onClick={()=>{show('search');input.current?.focus()}}>⌕　Gracze</button></>}
  <a href={portal()}>▤　Portal</a><a href={portal()+'?tab=requests'}>＋　Zgłoś utwór lub poprawkę</a>
  <a href={base()}>⚑　Licznik punktów</a>

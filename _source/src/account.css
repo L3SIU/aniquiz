@@ -10,3 +10,16 @@
 .account article>div{flex:1;min-width:130px}
 .account article p{margin:0;font-size:14px}
 .account [role=alert]{position:sticky;top:8px;background:#57283c;padding:12px;border-radius:12px;z-index:5}
+.account .spotLink{display:inline-block;margin:0 0 16px;color:#ffadc9}
+.spot fieldset{margin:16px 0;padding:0;border:0;min-width:0}
+.spot input:not([type=checkbox]){width:100%;margin:10px 0}
+.spot summary{cursor:pointer;color:#a6ceff}
+.spotBar{display:flex;gap:8px;flex-wrap:wrap}
+.spotBar button[aria-pressed=true]{background:#24446c;border-color:#76b3ff}
+.spotSave{background:#242b36;padding:10px;border-radius:10px;position:sticky;top:6px;z-index:2}
+.spotSave .primary{margin-left:auto;background:#a42958;color:white}
+.spot article label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.spot input[type=checkbox]{width:20px;height:20px;accent-color:#e6538d}
+.spot article .spotPicker{flex:1 0 100%;display:grid;gap:5px}
+.spotPicker button{text-align:left;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:640px){.account section.spot{padding:14px}.spot article>div{flex-basis:100%}.spotSave{position:static}.spotSave button{flex-grow:1}}
