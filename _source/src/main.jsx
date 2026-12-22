@@ -55,7 +55,7 @@ function Library({data,run,busy,changeDate}){
  attend={(item,title)=>{if(confirm('Potwierdzić obecność na „'+title+'” i oznaczyć utwory z setlisty?'))run(()=>ok(db.rpc('aq_mark',{item,heart_value:null})))}}
  save={(id,add)=>run(()=>ok(add?db.from('aq_collection').insert({track_key:id}):db.from('aq_collection').delete().eq('track_key',id)))}/>
 }
-function Face({me}){const [broken,fail]=state(false);return avatar(me)&&!broken?<img className="face" alt="" src={avatar(me)} onError={()=>fail(true)}/>:<span className="face">{me.name.slice(0,1)}</span>}
+function Face({me}){const [broken,fail]=state(false);return avatar(me)&&!broken?<img referrerPolicy="no-referrer" className="face" alt="" src={avatar(me)} onError={()=>fail(true)}/>:<span className="face">{me.name.slice(0,1)}</span>}
 function Profile({profiles,me,user,role,claims,initial,target}){
  const [msg,info]=state(''),[busy,wait]=state(false),[data,set]=state(initial)
  async function run(fn,reload=false){wait(true);info('');try{await fn();if(reload)location.reload();else set(await loadLibrary())}catch(e){info(e.message||'Nie udało się zapisać.')}finally{wait(false)}}

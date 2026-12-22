@@ -7,13 +7,13 @@ const portal=()=>document.getElementById('root')?'../':'./'
 export const route=new URLSearchParams(location.search)
 export const section=route.get('panel')
 export async function directory(){
- const rows=await ok(db.from('aq_profiles').select('id,name,nickname,aka,mal,ani_handle,preset,ani_avatar,custom_avatar,anilist,legacy_id'))
- return rows.map(p=>({...p,handle:p.ani_handle||(p.anilist?p.name:''),name:p.nickname||p.name})).sort((a,b)=>a.name.localeCompare(b.name,'pl'))
+ const rows=await ok(db.from('aq_profiles').select('id,name,nickname,aka,mal,mal_avatar,ani_handle,preset,ani_avatar,custom_avatar,anilist,legacy_id'))
+ return rows.map(p=>({...p,ani_avatar:p.ani_avatar&&!p.ani_avatar.includes("/default.")?p.ani_avatar:p.mal_avatar||p.ani_avatar,handle:p.ani_handle||(p.anilist?p.name:''),name:p.nickname||p.name})).sort((a,b)=>a.name.localeCompare(b.name,'pl'))
 }
 function Face({p}){
  const [broken,set]=useState(false)
  const src=p?.custom_avatar?db.storage.from('aq-avatars').getPublicUrl(p.custom_avatar).data.publicUrl:p?.ani_avatar
- return src&&!broken?<img className="mini" src={src} onError={()=>set(true)} alt=""/>:<span className="mini">{p?.name?.[0]||'♙'}</span>
+ return src&&!broken?<img referrerPolicy="no-referrer" className="mini" src={src} onError={()=>set(true)} alt=""/>:<span className="mini">{p?.name?.[0]||'♙'}</span>
 }
 export function Names({p}){
  return <>{p.aka?.length>0&&<div className="aliases">{p.aka.join(' · ')}</div>}{p.handle&&<a href={'https://anilist.co/user/'+encodeURIComponent(p.anilist||p.handle)} target="_blank" rel="noreferrer">AniList · {p.handle} ↗</a>} {p.mal&&<a href={'https://myanimelist.net/animelist/'+encodeURIComponent(p.mal)} target="_blank" rel="noreferrer">MAL · {p.mal} ↗</a>}</>
