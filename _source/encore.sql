@@ -13,11 +13,11 @@ revoke all on public.aq_encore from public,anon,authenticated;
 grant select on public.aq_encore to authenticated;
 grant select(gig,songs,source,status) on public.aq_encore to anon;
 create policy published on public.aq_encore for select to anon,authenticated using(status='published');
-create policy personal on public.aq_encore for select to authenticated using(author=(select public.aq_me()) or (select public.aq_admin()));
+create policy personal on public.aq_encore for select to authenticated using(author=(select public.aq_me()) or (select exists(select from public.aq_roles where uid=auth.uid() and kind='admin' and expires>now())));
 create function public.aq_review(entry uuid,approve boolean) returns void language plpgsql security definer set search_path='' as $$
 declare g text;
 begin
- if not public.aq_admin() then raise exception 'Tylko administrator';end if;
+ if not exists(select from public.aq_roles where uid=auth.uid() and kind='admin' and expires>now()) then raise exception 'Tylko administrator';end if;
  select gig into strict g from public.aq_encore where id=entry and status='pending' for update;
  perform pg_advisory_xact_lock(hashtext(g));
  if approve then
@@ -32,7 +32,7 @@ begin
  if who is null or not exists(select from public.aniquiz_concerts where concert_id=g and deleted_at is null) then raise exception 'Sprawdź profil i koncert'; end if;
  insert into public.aq_encore(gig,songs,source,author) values(g,btrim(tracks,E' \r\n\t'),trim(link),who)
  on conflict (author,gig) where status='pending' do update set songs=excluded.songs,source=excluded.source,created=now() returning id into entry;
- if public.aq_admin() then perform public.aq_review(entry,true);end if;
+ if exists(select from public.aq_roles where uid=auth.uid() and kind='admin' and expires>now()) then perform public.aq_review(entry,true);end if;
 end $$;
 create table public.aq_transfers(token uuid primary key default gen_random_uuid(),expires timestamptz not null default now()+interval '5 minutes',issuer uuid not null unique references auth.users on delete cascade);
 alter table public.aq_transfers enable row level security;
@@ -40,7 +40,7 @@ revoke all on public.aq_transfers from public,anon,authenticated;
 create function public.aq_package() returns uuid language plpgsql security definer set search_path='' as $$
 declare ticket uuid;
 begin
- if not public.aq_admin() then raise exception 'Tylko administrator'; end if;
+ if not exists(select from public.aq_roles where uid=auth.uid() and kind='admin' and expires>now()) then raise exception 'Tylko administrator'; end if;
  delete from public.aq_transfers where expires<now() or issuer=auth.uid();
  insert into public.aq_transfers(issuer) values(auth.uid()) returning token into ticket;
  return ticket;

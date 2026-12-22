@@ -61,7 +61,7 @@ function Profile({R,data,profiles}){
  }
  return admin?h('div',{className:'encore'},
  h('button',{onClick:()=>pack(false)},'Otwórz zgłoszenia w AniQuiz'),h('button',{onClick:()=>pack(true)},'Pobierz JSON'),h('a',{href:'../AniQuiz.py',download:'AniQuiz.py'},'Łącznik Windows · Python 3'),
- h('p',{role:'status'},msg),h('details',null,h('summary',null,'Propozycje setlist ',rows?'('+pending.length+')':'· brak połączenia'),
+ h('small',null,'Pierwsze uruchomienie · pobierz łącznik, uruchom w Pythonie 3 i wskaż lokalny program AniQuiz. Paczka zawiera opisy zgłoszeń. Link działa raz przez 5 minut.'),h('p',{role:'status'},msg),h('details',null,h('summary',null,'Propozycje setlist ',rows?'('+pending.length+')':'· brak połączenia'),
  h('button',{onClick:refresh},'Odśwież'),pending.map(x=>h('section',{key:x.id},h('strong',null,data.concerts.find(c=>c[0]===x.gig)?.slice(1,4).join(' · '),' · ',profiles?.find(p=>p.id===x.author)?.name||'Gracz'),
  h('ol',null,x.songs.split('\n').filter(Boolean).map((s,i)=>h('li',{key:i},s))),
  x.source&&h('a',{href:x.source,target:'_blank',rel:'noreferrer'},'Zweryfikuj źródło ↗'),
