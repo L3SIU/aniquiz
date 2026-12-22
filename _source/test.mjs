@@ -51,5 +51,35 @@ assert.equal((await get("select aq_admin() b")).b,true)
 await exec('set role anon')
 await assert.rejects(exec('select name from aq_profiles'))
 assert.equal((await get("select aq_watch('AAAAAA') d")).d.code,'AAAAAA')
+await exec(`reset role;create table aniquiz_requests(request_id text,request_type text,subject text,details text,proposed_data jsonb,created_at timestamptz,status text);
+insert into aniquiz_requests(subject,status) values ('Song','pending'),('Old','resolved');
+insert into auth.users(id) values ('33333333-3333-4333-8333-333333333333');`)
+for(const file of ['identity.sql','encore.sql'])await exec(fs.readFileSync(file,'utf8'))
+const uid='33333333-3333-4333-8333-333333333333'
+await exec(`set role authenticated;set app.uid='${uid}';insert into aq_claims(profile,anilist) select id,8 from aq_profiles where legacy_id=8`)
+const key=(await get('select challenge from aq_claims')).challenge
+const verify=`select aq_confirm_identity('${uid}',8,'${key}',null)`
+await assert.rejects(exec(verify))
+await exec('set role service_role')
+await assert.rejects(exec(verify.replace(key,a)))
+await exec(verify)
+await assert.rejects(exec(verify))
+await exec(`set role authenticated; select aq_propose('one','A','');select aq_propose('one','A2','')`)
+const pending=(await get("select id from aq_encore where status='pending'")).id
+const review=`select aq_review('${pending}',true)`
+await assert.rejects(exec(review))
+await assert.rejects(exec('select aq_package()'))
+await exec("set role anon")
+assert.equal((await get("select count(gig) n from aq_encore where gig='one'")).n,0)
+await exec(`set role authenticated;set app.uid='${b}';${review}`)
+assert.equal((await get("select songs from aq_encore where gig='one' and status='published'")).songs,'A2')
+await exec("select aq_propose('one','B','')")
+assert.equal((await get("select songs from aq_encore where gig='one' and status='published'")).songs,'B')
+const ticket=(await get('select aq_package() t')).t
+await exec('set role anon')
+const take=`select aq_download('${ticket}') p`
+assert.equal((await get(take)).p.requests.length,1)
+await assert.rejects(exec(take))
+console.log('PASS verified claims, setlist moderation, single use package')
 console.log('PASS SQL')
 }catch(e){console.error(e.message,e.where);process.exitCode=1}finally{await db.close()}

@@ -2,6 +2,7 @@
 <!-- AniQuiz WEBSITE for GitHub Pages. Replace the repository root index.html with this file. This is not the Supabase Edge Function. -->
 <html lang="pl">
 <head>
+<script>if(/^#access_token=/.test(location.hash))location.replace('./randomizer/?profil'+(new URLSearchParams(location.hash.slice(1)).get('type')==='recovery'?'&reset':'')+location.hash)</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17191d">
@@ -20,7 +21,7 @@
 
     <section id="loginView" class="card login">
       <h2>Dostęp do biblioteki</h2>
-      <p class="muted">Podaj hasło widza lub administratora. Konto indywidualne znajdziesz w sekcji Profil gracza.</p>
+      <p class="muted">Podaj hasło widza lub administratora. </p><p><a href="./randomizer/?profil">Zaloguj się na konto gracza</a> · <a href="./randomizer/?profil&signup">Załóż konto</a></p>
       <form id="loginForm" class="stack">
         <label>Hasło<input id="password" type="password" autocomplete="current-password" required></label>
         <button class="primary" type="submit">Zaloguj się</button>
@@ -149,3 +150,4 @@
   </script>
 </body>
 </html>
+

@@ -9,6 +9,7 @@ function exportRows(rows){
  const a=document.createElement('a');a.href=url;a.download='AniQuiz-utwory.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
 export default function Catalog({data,mode,people=[],player,setPlayer,heart,attend,save,busy}){
+ const [expanded,expand]=useState(false)
  const [view,setView]=useState('songs'),[f,set]=useState(blank),[max,limit]=useState(40),[sort,order]=useState('default')
  const concerts=(mode||view)==='dates',saved=data.saved||new Set()
  const all=useMemo(()=>index(data),[data]),{songs,dates}=all
@@ -29,8 +30,8 @@ export default function Catalog({data,mode,people=[],player,setPlayer,heart,atte
  return <div className="catalog">
  {!mode&&<><div className="counts">{totals.map(([name,n,v,patch])=><button key={name} onClick={()=>goto(v,patch)}><strong>{n}</strong>{name}</button>)}</div>
  <window.AniPlus.Highlights R={R} data={data} goto={goto}/><div className="aqtabs"><button className={!concerts?'chosen':''} onClick={()=>goto('songs',f)}>Utwory</button><button className={concerts?'chosen':''} onClick={()=>goto('dates',f)}>Koncerty</button></div></>}
- <div className="filters">
- <div className="searchline"><input type="search" placeholder="Szukaj po artyście, mieście, wydarzeniu lub utworze…" aria-label="Szukaj w katalogu" value={f.q} onChange={e=>update({q:e.target.value})}/><button onClick={()=>{goto(mode||view);if(setPlayer)setPlayer('')}}>Wyczyść filtry</button></div>
+ <div className={"filters "+(!mode&&!expanded?"compact":"")}>
+ <div className="searchline"><input type="search" placeholder="Szukaj po artyście, mieście, wydarzeniu lub utworze…" aria-label="Szukaj w katalogu" value={f.q} onChange={e=>update({q:e.target.value})}/>{!mode&&<button aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?"Zwiń filtry":"Wszystkie filtry"}</button>}<button onClick={()=>{goto(mode||view);if(setPlayer)setPlayer('')}}>Wyczyść filtry</button></div>
  {field('artist','Artysta',[...dates,...songs].map(t=>t.artist),'Wszyscy wykonawcy')}
  {field('city','Miasto',dates.map(c=>c.city))}{field('event','Wydarzenie',dates.map(c=>c.title))}
  {select('year','Rok',[['','Wszystkie'],...uniq(dates.map(c=>c.year)).reverse().map(v=>[v,v])])}
@@ -46,7 +47,7 @@ export default function Catalog({data,mode,people=[],player,setPlayer,heart,atte
  <select aria-label="Sortowanie" value={sort} onChange={e=>order(e.target.value)}><option value="default">Kolejność z bazy</option><option value="artist">Artysta A–Z</option><option value="title">Nazwa A–Z</option>{concerts&&<option value="year">Najnowsze</option>}</select>
  {!concerts&&save&&<button onClick={()=>exportRows(rows)}>Pobierz JSON</button>}</div>
  {!rows.length&&<div className="noresult">Brak wyników. Zmień wyszukiwanie lub wyczyść filtry.</div>}
- {concerts?rows.slice(0,max).map(c=><div key={c.id} className="gig"><div className="gighead"><div><b>{c.artist} · {c.title}</b><small>{[c.city,c.venue,c.year].filter(Boolean).join(' · ')}</small></div>
+ {concerts?rows.slice(0,max).map(c=><div key={c.id} className="gig" id={"gig-"+c.id}><div className="gighead"><div><b>{c.artist} · {c.title}</b><small>{[c.city,c.venue,c.year].filter(Boolean).join(' · ')}</small></div>
  {c.attended&&<span className="tag">{mode?'Potwierdzono':'✓ Na mojej liście'}</span>}
  {attend&&!(data.myConcerts?data.myConcerts.has(c.id):c.attended)&&<button className="blue" disabled={busy} onClick={()=>attend(c.id,c.title)}>+ Dodaj obecność</button>}</div>
  {c.people.length>0&&<p>{c.people.join(' · ')}</p>}
@@ -57,3 +58,4 @@ export default function Catalog({data,mode,people=[],player,setPlayer,heart,atte
  <div className="controls">{t.ticket&&<span className="tag">Bilet</span>}{like(t)}{save&&<button disabled={busy} title={saved.has(t.id)?'Usuń z mojej bazy':'Dodaj do mojej bazy'} onClick={()=>save(t.id,!saved.has(t.id))}>{saved.has(t.id)?'✓ W bazie':'+ Do bazy'}</button>}{data.owners?.[t.id]&&<small>{data.owners[t.id].join(' · ')}</small>}</div></div>)}</div>}
  {rows.length>max&&<button className="more" onClick={()=>limit(max+40)}>Pokaż kolejne ({rows.length-max})</button>}</div>
 }
+

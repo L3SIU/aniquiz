@@ -82,3 +82,16 @@ body .eyebrow,.mobileEyebrow{color:#94bdfc;font-size:11px;letter-spacing:.14em}
 .encore li::marker{font-variant-numeric:tabular-nums;color:#85baff}
 .encore textarea{display:block;background:#101620;color:#f4f8ff;width:100%;border:1px solid #385476;border-radius:8px;padding:10px;font:inherit;box-sizing:border-box}
 @media(max-width:680px){.highlights{grid-template-columns:1fr;gap:0}.account section.identity{padding:16px}.account .identity .face{width:64px;height:64px}.encore{padding:10px}}
+
+
+.catalog .filters.compact>label{display:none}
+.catalog .filters.compact{row-gap:0}
+.catalog .filters .searchline{flex-wrap:wrap}
+.catalog .searchline input{min-width:min(220px,100%);flex:1}
+.catalog .gig details+details{margin-top:12px}
+.account .encore small{display:block;letter-spacing:normal;text-transform:none;margin-top:8px}
+.account code{overflow-wrap:anywhere;user-select:all}
+.shell .login a{color:#99c6ff}
+.account .identity article{min-width:min(240px,100%)}
+.identity h1{overflow-wrap:anywhere}
+@media(max-width:600px){.catalog .filters .searchline{display:flex}.catalog .searchline input{flex-basis:100%}.catalog .searchline button{flex:1}.account .identity article{flex-wrap:wrap}}

@@ -72,7 +72,7 @@ function Highlights({R,data,goto}){
  for(const [,title,artist,,heart] of data.tracks)if(heart&&artist)artists.set(artist,(artists.get(artist)||0)+1)
  const top=[...artists].sort((a,b)=>b[1]-a[1]).slice(0,4)
  const gigs=data.concerts.filter(c=>c[4]).sort((a,b)=>b[3]-a[3]).slice(0,3)
- R.useEffect(()=>{const gig=new URLSearchParams(location.search).get('gig'),c=data.concerts.find(x=>x[0]===gig);if(c)goto('dates',{artist:c[1],event:c[2],year:String(c[3]||'')})},[])
+ R.useEffect(()=>{const gig=new URLSearchParams(location.search).get('gig'),c=data.concerts.find(x=>x[0]===gig);if(c){goto('dates',{artist:c[1],event:c[2],year:String(c[3]||'')});requestAnimationFrame(()=>{const el=document.getElementById('gig-'+gig)?.querySelector('details');if(el){el.open=true;el.scrollIntoView?.({block:'center'})}})}},[])
  return h('div',{className:'highlights'},h('div',null,h('small',null,'Ulubieni artyści'),top.length?top.map(([artist,n])=>h('button',{key:artist,onClick:()=>goto('songs',{artist,mark:'heart'})},artist,' · ♥ ',n)):h('button',{onClick:()=>goto('songs')},'Wybierz pierwszy ulubiony utwór')),
  h('div',null,h('small',null,'Moje koncerty według roku'),gigs.length?gigs.map(([id,artist,event,year])=>h('button',{key:id,title:event,onClick:()=>goto('dates',{artist,event,att:'yes'})},artist,' · ',year)):h('button',{onClick:()=>goto('dates')},'Dodaj pierwszy koncert')))
 }
@@ -116,3 +116,4 @@ async function verify(){
 }
 return {setup,Profile,Setlist,Highlights,Password,match,verify}
 })()
+
