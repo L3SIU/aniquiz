@@ -32,11 +32,10 @@ export default function Catalog({data,mode,people=[],player,setPlayer,heart,atte
   const on=data.myHearts?data.myHearts.has(t.id):t.heart
   return <button className="like" disabled={busy} aria-pressed={!!on} aria-label={(on?'Usuń serduszko · ':'Dodaj serduszko · ')+t.title} title={on?'Usuń moje serduszko':'Dodaj do moich serduszek'} onClick={()=>heart(t.id,!on)}>{on?'♥':'♡'}</button>
  }
- const totals=[['Serduszka',songs.filter(t=>t.heart).length,'songs',{mark:'heart'}],[data.readonly?'Koncerty':'Moje koncerty',dates.filter(c=>c.attended).length,'dates',{att:'yes'}],['Moja baza',saved.size,'songs',{saved:true}]]
- if(data.readonly)totals.pop()
+ const totals=[['Serduszka',songs.filter(t=>t.heart).length,'songs',{mark:'heart'}],[data.readonly?'Koncerty':'Moje koncerty',dates.filter(c=>c.attended).length,'dates',{att:'yes'}]]
  return <div className="catalog">
  {selected&&<window.AniPlus.Setlist key={selected.id} R={R} c={selected} readonly={data.readonly} close={()=>open(null)}/>}
- {!mode&&<><div className={"counts "+(data.readonly?"pair":"personal")}>{totals.map(([name,n,v,patch])=><button key={name} aria-expanded={patch.mark?stats:undefined} onClick={()=>{if(patch.mark)toggle(!stats);else toggle(false);goto(v,patch,!patch.mark)}}><strong>{n}</strong>{name}{patch.mark?(stats?" ↑":" ↓"):""}</button>)}</div>
+ {!mode&&<><div className="counts pair">{totals.map(([name,n,v,patch])=><button key={name} aria-expanded={patch.mark?stats:undefined} onClick={()=>{if(patch.mark)toggle(!stats);else toggle(false);goto(v,patch,!patch.mark)}}><strong>{n}</strong>{name}{patch.mark?(stats?" ↑":" ↓"):""}</button>)}</div>
  <Insights {...{songs,dates,data,goto,stats,toggle}}/><div className="aqtabs"><button className={!concerts?'chosen':''} onClick={()=>goto('songs',{q:f.q})}>Utwory</button><button className={concerts?'chosen':''} onClick={()=>goto('dates',{q:f.q})}>Koncerty</button></div></>}
  <div className={"filters "+(!mode&&!expanded?"compact":"")}>
  <div className="searchline"><input type="search" placeholder="Szukaj po artyście, mieście, wydarzeniu lub utworze…" aria-label="Szukaj w katalogu" value={f.q} onChange={e=>update({q:e.target.value})}/>{!mode&&<button aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?"Zwiń filtry":"Wszystkie filtry"}</button>}<button onClick={()=>{goto(mode||view);if(setPlayer)setPlayer('')}}>Wyczyść filtry</button></div>
