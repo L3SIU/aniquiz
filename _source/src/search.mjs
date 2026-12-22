@@ -1,10 +1,13 @@
 export const clean=v=>String(v??'').toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
 export const matches=(s,q)=>!q||clean(q).split(' ').every(w=>s.includes(w))
-export function index(data){
+export function index(data,pref={}){
  const songs=(data.tracks||[]).map(([id,title,artist,anime,heart,ticket])=>{
-   const [number,original,pl]=data.info?.[id]||[]
-   const name=clean([title,number,original]),series=clean([anime,pl])
-   return {id,title,artist,anime,heart,ticket,number,original,pl,name,series,events:[],key:clean([name,series,artist])}
+   const [number,original,pl,en,romaji]=data.info?.[id]||[]
+   const english=title,source=anime
+   title=pref.song==='original'?(original||title):title
+   anime=pref.anime==='original'?(romaji||source||en):pref.anime==='pl'?(pl||romaji||source||en):(en||source||romaji)
+   const name=clean([title,number,original,english]),series=clean([anime,pl,source,en,romaji])
+   return {id,title,artist,anime,heart,ticket,number,english,original,pl,name,series,events:[],key:clean([name,series,artist])}
  })
  const bySong=new Map(songs.map(t=>[t.id,t]))
  const dates=(data.concerts||[]).map(([id,artist,title,year,attended,city])=>{

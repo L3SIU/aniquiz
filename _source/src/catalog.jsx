@@ -16,7 +16,15 @@ export default function Catalog({data,mode,people=[],player,setPlayer,heart,atte
  const [expanded,expand]=useState(false)
  const [view,setView]=useState(panel==='dates'||gig?'dates':'songs'),[f,set]=useState({...blank,...(gig?{eventId:gig}:panel==='hearts'?{mark:'heart'}:panel==='dates'?{att:'yes'}:panel==='saved'&&!data.readonly?{saved:true}:{})}),[max,limit]=useState(40),[sort,order]=useState(panel==='dates'?'year':'default')
  const concerts=(mode||view)==='dates',saved=data.saved||new Set()
- const all=useMemo(()=>index(data),[data]),{songs,dates}=all
+ const key='aq-titles-'+(window.aqTitleUser||'guest')
+ const read=()=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}}
+ const [pref,setPref]=useState(read)
+ R.useEffect(()=>{const refresh=()=>setPref(read());window.addEventListener('aq-titles',refresh);return ()=>window.removeEventListener('aq-titles',refresh)},[key])
+ function titlePref(field,value){
+  const next={...pref,[field]:value};setPref(next)
+  try{localStorage.setItem(key,JSON.stringify(next));window.dispatchEvent(new Event('aq-titles'))}catch{}
+ }
+ const all=useMemo(()=>index(data,pref),[data,pref]),{songs,dates}=all
  const rows=find(all,f,concerts,saved)
  R.useEffect(()=>{if(gig){const c=dates.find(d=>d.id===gig);if(c)open(c)}},[])
  if(sort!=='default')rows.sort((a,b)=>sort==='year'?byDate(a,b):sort==='old'?Number(a.year)-Number(b.year)||(!a.day- !b.day)||(a.day||'').localeCompare(b.day||''):String(a[sort]||'').localeCompare(String(b[sort]||''),'pl',{numeric:true}))
@@ -37,6 +45,10 @@ export default function Catalog({data,mode,people=[],player,setPlayer,heart,atte
  {selected&&<window.AniPlus.Setlist key={selected.id} R={R} c={selected} readonly={data.readonly} close={()=>open(null)}/>}
  {!mode&&<><div className="counts pair">{totals.map(([name,n,v,patch])=><button key={name} aria-expanded={patch.mark?stats:undefined} onClick={()=>{if(patch.mark)toggle(!stats);else toggle(false);goto(v,patch,!patch.mark)}}><strong>{n}</strong>{name}{patch.mark?(stats?" ↑":" ↓"):""}</button>)}</div>
  <Insights {...{songs,dates,data,goto,stats,toggle}}/><div className="aqtabs"><button className={!concerts?'chosen':''} onClick={()=>goto('songs',{q:f.q})}>Utwory</button><button className={concerts?'chosen':''} onClick={()=>goto('dates',{q:f.q})}>Koncerty</button></div></>}
+ <details className="encore"><summary>Język tytułów · {pref.song==='original'?'oryginalne utwory':'utwory po angielsku'} · {pref.anime==='original'?'anime w romaji':pref.anime==='pl'?'anime po polsku':'anime po angielsku'}</summary>
+ <div className="actions"><label>Utwory<select value={pref.song||'en'} onChange={e=>titlePref('song',e.target.value)}><option value="en">Angielskie</option><option value="original">Oryginalne</option></select></label>
+ <label>Anime<select value={pref.anime||'en'} onChange={e=>titlePref('anime',e.target.value)}><option value="en">Angielskie</option><option value="original">Oryginalne (romaji)</option><option value="pl">Polskie</option></select></label></div>
+ <small>Wybór zapisujemy na tym urządzeniu. Gdy brakuje tłumaczenia, zobaczysz dostępną nazwę.</small></details>
  <div className={"filters "+(!mode&&!expanded?"compact":"")}>
  <div className="searchline"><input type="search" placeholder="Szukaj po artyście, mieście, wydarzeniu lub utworze…" aria-label="Szukaj w katalogu" value={f.q} onChange={e=>update({q:e.target.value})}/>{!mode&&<button aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?"Zwiń filtry":"Wszystkie filtry"}</button>}<button onClick={()=>{goto(mode||view);if(setPlayer)setPlayer('')}}>Wyczyść filtry</button></div>
  {field('artist','Artysta',[...dates,...songs].map(t=>t.artist),'Wszyscy wykonawcy')}

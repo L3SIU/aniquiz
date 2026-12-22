@@ -101,7 +101,7 @@ async function boot(){
  if(demo){window.aqHost='demo';return <Home roster={freshPlayers()}/>}
  const {session}=await ok(db.auth.getSession())
  if(!session)return <Auth/>
- const user=session.user
+ const user=session.user;window.aqTitleUser=user.id
  const role=(await ok(db.from('aq_roles').select('kind').maybeSingle()))?.kind
  const profiles=await directory()
  const id=await ok(db.rpc('aq_me')),me=profiles.find(p=>p.id===id)

@@ -7,8 +7,8 @@ const portal=()=>document.getElementById('root')?'../':'./'
 export const route=new URLSearchParams(location.search)
 export const section=route.get('panel')
 export async function directory(){
- const rows=await ok(db.from('aq_profiles').select('id,name,nickname,aka,preset,ani_avatar,custom_avatar,anilist,legacy_id'))
- return rows.map(p=>({...p,handle:p.anilist?p.name:'',name:p.nickname||p.name})).sort((a,b)=>a.name.localeCompare(b.name,'pl'))
+ const rows=await ok(db.from('aq_profiles').select('id,name,nickname,aka,mal,ani_handle,preset,ani_avatar,custom_avatar,anilist,legacy_id'))
+ return rows.map(p=>({...p,handle:p.ani_handle||(p.anilist?p.name:''),name:p.nickname||p.name})).sort((a,b)=>a.name.localeCompare(b.name,'pl'))
 }
 function Face({p}){
  const [broken,set]=useState(false)
@@ -16,7 +16,7 @@ function Face({p}){
  return src&&!broken?<img className="mini" src={src} onError={()=>set(true)} alt=""/>:<span className="mini">{p?.name?.[0]||'♙'}</span>
 }
 export function Names({p}){
- return <>{p.aka?.length>0&&<div className="aliases">{p.aka.join(' · ')}</div>}{p.anilist&&<a href={'https://anilist.co/user/'+p.anilist} target="_blank" rel="noreferrer">AniList · {p.handle} ↗</a>}</>
+ return <>{p.aka?.length>0&&<div className="aliases">{p.aka.join(' · ')}</div>}{p.handle&&<a href={'https://anilist.co/user/'+encodeURIComponent(p.anilist||p.handle)} target="_blank" rel="noreferrer">AniList · {p.handle} ↗</a>} {p.mal&&<a href={'https://myanimelist.net/animelist/'+encodeURIComponent(p.mal)} target="_blank" rel="noreferrer">MAL · {p.mal} ↗</a>}</>
 }
 export function EditName({p}){
  const [msg,set]=useState('')
@@ -34,7 +34,7 @@ export function Dashboard({profiles=[],me,user,role,claims=[]}){
  document.addEventListener('pointerdown',outside);return ()=>document.removeEventListener('pointerdown',outside)},[])
  useEffect(()=>{if(role==='admin')db.from('aq_encore').select('id',{head:true,count:'exact'}).eq('status','pending').then(r=>count(r.count||0))},[role])
  const term=clean(q)
- const list=profiles.filter(p=>term.split(' ').every(w=>clean([p.name,p.handle,...(p.aka||[])]).includes(w))).sort((a,b)=>Number(clean(b.name)===term)-Number(clean(a.name)===term))
+ const list=profiles.filter(p=>term.split(' ').every(w=>clean([p.name,p.handle,p.mal,...(p.aka||[])]).includes(w))).sort((a,b)=>Number(clean(b.name)===term)-Number(clean(a.name)===term))
  const url=p=>profile()+(p.id===me?.id?'':'&player='+encodeURIComponent(p.id))
  const jump=(k,label,icon)=> <a href={profile()+k}><span>{icon}</span>{label}</a>
  const total=pending+claims.length
@@ -43,7 +43,7 @@ export function Dashboard({profiles=[],me,user,role,claims=[]}){
  <input type="search" autoComplete="off" ref={input} value={q} placeholder="Znajdź gracza…" aria-label="Znajdź gracza po nicku, aliasie lub AniList" role="combobox" aria-controls="aqresults" aria-expanded={menu==='search'} aria-activedescendant={menu==='search'&&list[active]?'match'+active:undefined} onFocus={()=>show('search')} onClick={()=>show('search')} onChange={e=>{set(e.target.value);show('search');pick(0)}} onKeyDown={e=>{
  if(e.key==='Enter'&&list[active])location.href=url(list[active])
  if(['ArrowDown','ArrowUp'].includes(e.key)&&list.length){e.preventDefault();show('search');let i=(active+(e.key==='ArrowDown'?1:-1)+list.length)%list.length;pick(i);document.getElementById('match'+i)?.scrollIntoView?.({block:'nearest'})}}}/>
- {menu==='search'&&<div className="fly" role="listbox" id="aqresults">{!list.length&&<p>Nie znaleziono gracza</p>}{list.map((p,i)=><a id={'match'+i} key={p.id} href={url(p)} role="option" aria-selected={i===active}><Face p={p}/><div><b>{p.name}</b><small>{[p.handle&&'@'+p.handle,...p.aka||[]].filter(Boolean).join(' · ')}</small></div></a>)}</div>}</div>}
+ {menu==='search'&&<div className="fly" role="listbox" id="aqresults">{!list.length&&<p>Nie znaleziono gracza</p>}{list.map((p,i)=><a id={'match'+i} key={p.id} href={url(p)} role="option" aria-selected={i===active}><Face p={p}/><div><b>{p.name}</b><small>{[p.handle&&'@'+p.handle,p.mal&&'MAL · '+p.mal,...p.aka||[]].filter(Boolean).join(' · ')}</small></div></a>)}</div>}</div>}
  {!user?<a href={profile()}>Konto gracza</a>:<><button className="userdrop" aria-label="Menu konta" aria-expanded={menu==='account'} onClick={()=>show(menu==='account'?'':'account')}><Face p={me}/>{role==='admin'&&total>0&&<b>{total}</b>}⌄</button>
  {menu==='account'&&<div className="fly userlinks"><strong>{me?.name||'Konto AniQuiz'}</strong>
  {jump('','Mój profil','♙')}{me&&<>{jump('&panel=hearts','Serduszka i statystyki','♥')}{jump('&panel=dates','Moje koncerty','♫')}{jump('&panel=saved','Moja baza','☆')}
