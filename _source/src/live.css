@@ -1,22 +1,22 @@
 :root{
-  --mobile-bg:#1e1f22;
-  --mobile-panel:#2b2d31;
-  --mobile-card:#232428;
-  --mobile-line:#3f4147;
+  --mobile-bg:#0a0b0d;
+  --mobile-panel:#121419;
+  --mobile-card:#15191f;
+  --mobile-line:#2a2e35;
   --mobile-text:#f2f3f5;
-  --mobile-muted:#b5bac1;
-  --mobile-accent:#5865f2;
+  --mobile-muted:#a0a5ae;
+  --mobile-accent:#3b82f6;
   --mobile-gold:#f0b232;
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--mobile-bg);color:var(--mobile-text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-.mobileLivePage{min-height:100vh;padding:18px 14px 36px;background:radial-gradient(circle at 50% 0,#353850 0,#1e1f22 38%)}
+.mobileLivePage{min-height:100vh;padding:18px 14px 36px;background:radial-gradient(circle at 50% 0,#172335 0,#0a0b0d 38%)}
 .mobileLiveHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
 .mobileEyebrow{font-size:10px;letter-spacing:.15em;font-weight:900;color:#949ba4}
 .mobileLiveHeader h1{margin:4px 0 0;font-size:clamp(25px,8vw,38px);line-height:1.03}
-.mobileLiveBadge{flex:0 0 auto;padding:8px 10px;border-radius:999px;background:#da373c;font-size:11px;font-weight:950;letter-spacing:.1em}
+.mobileLiveBadge{flex:0 0 auto;padding:8px 10px;border-radius:999px;background:#c95757;font-size:11px;font-weight:950;letter-spacing:.1em}
 .isFinished .mobileLiveBadge{background:var(--mobile-gold);color:#2c2008}
-.mobileCodeRow{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 10px;margin-bottom:14px;padding:11px 13px;border:1px solid var(--mobile-line);border-radius:12px;background:#202125}
+.mobileCodeRow{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 10px;margin-bottom:14px;padding:11px 13px;border:1px solid var(--mobile-line);border-radius:12px;background:#101216}
 .mobileCodeRow span{color:var(--mobile-muted);font-size:11px;font-weight:800}
 .mobileCodeRow strong{justify-self:end;font-size:20px;letter-spacing:.16em}
 .mobileCodeRow small{grid-column:1/-1;color:#777d86;font-size:9px}
@@ -35,12 +35,12 @@ html,body{margin:0;min-height:100%;background:var(--mobile-bg);color:var(--mobil
 .mobileAvatar{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--mobile-accent);font-weight:900}
 .mobileAvatar img{width:100%;height:100%;object-fit:cover}
 .inactive{opacity:.35;filter:grayscale(1)}
-.mobileLiveState{min-height:100vh;display:grid;place-content:center;justify-items:center;padding:30px;text-align:center;background:radial-gradient(circle at 50% 10%,#353850 0,#1e1f22 45%)}
+.mobileLiveState{min-height:100vh;display:grid;place-content:center;justify-items:center;padding:30px;text-align:center;background:radial-gradient(circle at 50% 10%,#172335 0,#0a0b0d 45%)}
 .mobileLiveState h1{margin:12px 0 4px}
 .mobileLiveState p{max-width:360px;margin:0;color:var(--mobile-muted)}
 .mobileLiveState small{margin-top:14px;color:#777d86}
 .mobileSpinner{width:44px;height:44px;border:4px solid #444750;border-top-color:var(--mobile-accent);border-radius:50%;animation:spin .8s linear infinite}
-.mobileErrorIcon{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#da373c;font-size:30px;font-weight:950}
+.mobileErrorIcon{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#c95757;font-size:30px;font-weight:950}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(min-width:700px){
   .mobileLivePage{max-width:820px;margin:auto;padding-top:28px}

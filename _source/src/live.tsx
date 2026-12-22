@@ -33,7 +33,7 @@ function MobileAvatar({ player }: { player: Player }) {
 
   return (
     <div className="mobileAvatar">
-      {!failed ? (
+      {!failed && player.avatar && !player.avatar.includes("/avatars/") && !player.avatar.includes("/brand/") ? (
         <img src={player.avatar} alt="" onError={() => setFailed(true)} />
       ) : (
         <span>{player.name.slice(0, 1).toUpperCase()}</span>

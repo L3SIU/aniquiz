@@ -50,13 +50,13 @@ const PLAYER_NAMES = [
   "Wulgi","xsasin","Zubek"
 ];
 
-const avatarPath = (name: string) => name==="Zubek"?"./brand/mustache.png":`./avatars/${name}.png`;
+const avatarPath = () => "";
 
 export const freshPlayers = (): Player[] =>
   PLAYER_NAMES.map((name) => ({
     id: name.toLowerCase().replaceAll(" ", "-").replaceAll("ó", "o").replaceAll("ś", "s"),
     name,
-    avatar: avatarPath(name),
+    avatar: avatarPath(),
     present: true,
     good: false,
     seed: 0,
@@ -144,7 +144,7 @@ function Avatar({ player, large = false }: { player: Player; large?: boolean }) 
   useEffect(()=>setFailed(false),[player.avatar]);
   return (
     <div className={`avatar ${large ? "avatarLarge" : ""}`}>
-      {!failed ? (
+      {!failed && player.avatar && !player.avatar.includes("/avatars/") && !player.avatar.includes("/brand/") ? (
         <img src={player.avatar} alt="" onError={() => setFailed(true)} />
       ) : (
         <span>{player.name.slice(0, 1).toUpperCase()}</span>
@@ -198,7 +198,7 @@ export default function Home({roster}) {
 
         setStage(restoredStage);
         setGameName(data.gameName ?? "Nowa wiedzówka");
-        setPlayers(data.players ?? freshPlayers());
+        setPlayers(data.players?.map(p=>({...p,avatar:roster.find(r=>r.id===p.id)?.avatar||""})) ?? freshPlayers());
         setTeams(data.teams ?? []);
         setTeamCount(data.teamCount ?? 4);
         setGameFormat(data.gameFormat ?? "teams");
@@ -223,7 +223,7 @@ export default function Home({roster}) {
         try {
           const data = JSON.parse(savedDisplay);
           setGameName(data.gameName ?? "Nowa wiedzówka");
-          setPlayers(data.players ?? freshPlayers());
+          setPlayers(data.players?.map(p=>({...p,avatar:roster.find(r=>r.id===p.id)?.avatar||""})) ?? freshPlayers());
           setTeams(data.teams ?? []);
           setStage(data.stage === "finished" ? "finished" : "display");
         } catch {}
@@ -870,25 +870,13 @@ export default function Home({roster}) {
 
   if (stage === "home") {
     return (
-      <main className="landing januszLanding">
-        <section className="januszHero">
-          <div className="januszCopy"><a href="../">← AniQuiz</a> · <a href="?profil">Mój profil</a>
-            <div className="brandTile">
-              <img src="./brand/mustache.png" alt="" />
-            </div>
-            <div className="eyebrow">JANUSZCON 2026</div>
-            <h1>Januszowy Randomizer<span>™</span> Teamów</h1>
-            <p>Wybierz uczestników, rozlosuj drużyny i prowadź punktację.</p>
-            <div className="landingActions">
-              <button className="primary huge" onClick={startNewGame}>Utwórz nową grę</button>
-              <button className="secondary huge" onClick={() => setStage("archive")}>Wyniki wiedzówek</button>
-            </div>
-          </div>
-          <div className="mascotWrap">
-            <img src="./brand/usagi-san.png" alt="Maskotka Januszconu" />
-          </div>
-        </section>
-      </main>
+      <main className="counter-home"><div className="over">AniQuiz / Konkursy</div><h1>Licznik punktów</h1>
+   <div className="counter-menu"><section><div className="over">01 · Prowadzenie</div><h2>Nowa gra</h2><p>Wybierz uczestników i tryb gry. Możesz wylosować drużyny lub przyznawać punkty indywidualnie.</p>
+   <button className="primary" onClick={startNewGame}>Utwórz nową grę</button></section>
+   <section><div className="over">02 · Archiwum</div><h2>Wyniki konkursów</h2><p>Wyszukaj zakończoną grę i sprawdź jej klasyfikację oraz skład drużyn.</p>
+   <button className="secondary" onClick={()=>setStage("archive")}>Wyniki wiedzówek</button></section></div>
+   <form className="spectator"><h2>Obserwuj rozgrywkę</h2><input placeholder="Kod gry" aria-label="Kod gry" name="live" required pattern="[a-zA-Z0-9]{6,12}"/><button className="secondary">Oglądaj na żywo</button></form>
+   </main>
     );
   }
 
@@ -898,7 +886,7 @@ export default function Home({roster}) {
       <main className="archivePage">
         <header className="archiveHeader">
           <div>
-            <div className="eyebrow">JANUSZCON 2026</div>
+            <div className="eyebrow">LICZNIK PUNKTÓW</div>
             <h1>Wyniki wiedzówek</h1>
             <p>Wspólne archiwum zakończonych atrakcji ze wszystkich komputerów prowadzących.</p>
           </div>

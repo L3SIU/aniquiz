@@ -1,21 +1,12 @@
-.account{width:min(92%,460px);margin:5vh auto 90px;color:#f2f1ff;line-height:1.55;overflow-wrap:anywhere}
-.account.wide{width:min(92%,840px)}
-.account section,.account .watch{background:linear-gradient(140deg,#2c2d39,#23232c);border:1px solid #444557;padding:clamp(16px,4vw,36px);margin-top:24px;border-radius:22px;box-shadow:0 12px 50px #09071835}
-.account small{display:block;color:#b8acff;font-weight:800;letter-spacing:2px;margin:12px 0}
+.account{width:min(92%,460px);margin:5vh auto 90px;line-height:1.55;overflow-wrap:anywhere}
+.account section,.account .watch{margin-top:24px;padding:24px}
 .account h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:8px 0 15px}
 .account p{color:#c3c4d2;margin:6px 0 14px}
-.account label{display:block;font-weight:600;margin:14px 0}
-.account input,.account select{display:block;padding:13px;border:1px solid #505061;color:#fafaff;background:#1a1b22;border-radius:10px;width:100%;margin:7px 0;min-width:0}
-.account a,.januszCopy a{font-weight:bold;text-decoration:none;color:#bdb3ff}
-.account button{color:white;background:#6551cc;padding:12px 16px}
-.account button:hover{filter:brightness(1.2)}
-.account button:disabled{opacity:.6}
-.account .plain{background:#393947}
-.account .liked{background:#ab3665}
+.account a{font-weight:bold;text-decoration:none;color:#9fc5ff}
+.account button:disabled{opacity:.55}
 .account .watch,.account article,.account .actions{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .account article,.account .actions{flex-wrap:wrap}
-.account article{padding:14px 0;border-bottom:1px solid #42434d}
+.account article{padding:14px 0;border-bottom:1px solid var(--border)}
 .account article>div{flex:1;min-width:130px}
 .account article p{margin:0;font-size:14px}
-.face{width:88px;height:88px;border-radius:50%;object-fit:cover}
 .account [role=alert]{position:sticky;top:8px;background:#57283c;padding:12px;border-radius:12px;z-index:5}
