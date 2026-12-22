@@ -23,3 +23,11 @@
 .spot article .spotPicker{flex:1 0 100%;display:grid;gap:5px}
 .spotPicker button{text-align:left;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:640px){.account section.spot{padding:14px}.spot article>div{flex-basis:100%}.spotSave{position:static}.spotSave button{flex-grow:1}}
+.spotFast{margin:18px 0;padding:18px;background:#222d3c;border-radius:12px;border:1px solid #394d69}
+.spotFast h2{margin:0 0 10px;font-size:1.2rem}
+.spotFast li{margin:6px 0}
+.account .spotFast a{display:inline-block;background:#285caa;border:1px solid #5594f4;color:#fff;padding:10px 16px;border-radius:8px}
+.account .spotFast a:hover{background:#356fcb}
+.spot .spotDrop{display:block;border:2px dashed #536782;border-radius:12px;padding:16px;cursor:pointer}
+.spotDrop[data-active=true],.spotDrop:focus-within{background:#263955;border-color:#80bcff}
+.spotDrop input{min-width:0;max-width:100%}

@@ -18,3 +18,5 @@ if(process.argv[2]){
  assert.deepEqual((await readSpotify(file)).rows,[{artist:'LiSA',title:'炎'}])
 }
 console.log('PASS Spotify')
+const liked=parse('"Track URI","Track Name","Album Name","Artist Name(s)","Album Artist Name(s)"\r\n"spotify:track:1","炎","Album, One","LiSA","Various Artists"')
+assert.equal(match(liked.rows,songs)[0].kind,'ready')

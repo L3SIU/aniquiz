@@ -20,6 +20,7 @@ export default function Spotify({data,me}){
  const songs=useMemo(()=>index(data).songs,[data])
  const [file,setFile]=useState(null),[busy,wait]=useState(false),[error,warn]=useState(''),[done,finish]=useState(null)
  const [filter,tab]=useState('all'),[query,search]=useState(''),[limit,more]=useState(30),[open,edit]=useState(null)
+ const [drag,dragging]=useState(false)
  const [choices,set]=useState(new Map())
  async function load(f){
   if(!f)return
@@ -53,12 +54,33 @@ export default function Spotify({data,me}){
  <h1>Import ze Spotify</h1>
  {done?<div role="status"><h2>Dodano ♥ {done.added}</h2><p>Już polubione · {done.existing} {done.missing>0&&' · Niedostępne w katalogu · '+done.missing}</p><a href="/serduszka/">Zobacz wszystkie serduszka →</a></div>:<>
  <p>Plik zostaje na Twoim urządzeniu. Po zatwierdzeniu wybrane serduszka będą widoczne na profilu {me.name}. Zachowasz dotychczasowe oznaczenia.</p>
- <details open={!file}><summary>Skąd wziąć plik?</summary>
+ {!file&&<div className="spotFast">
+ <h2>Polubione bez czekania na archiwum</h2>
+ <p>Exportify to zewnętrzna aplikacja. Poprosi o dostęp do odczytu biblioteki i playlist. AniQuiz nie otrzyma dostępu do Twojego konta Spotify.</p>
+ <a href="https://exportify.app/" target="_blank" rel="noopener noreferrer">Otwórz Exportify ↗</a>
+ <ol><li>Kliknij <b>Get Started</b>, zaloguj się przez Spotify i sprawdź uprawnienia.</li>
+ <li>W wierszu <b>Liked Songs</b> wybierz <b>Export</b>. Opcja „Export All” pobiera również inne playlisty.</li>
+ <li>Wróć tutaj, wybierz pobrany CSV i sprawdź dopasowania przed kliknięciem „Dodaj ♥”.</li></ol>
+ <small>To jednorazowy import. Możesz go powtórzyć, gdy polubisz kolejne utwory.</small>
+ </div>}
+ <details><summary>Import bez Exportify · archiwum Spotify lub własny CSV</summary>
  <ol><li>Otwórz <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noreferrer">ustawienia prywatności Spotify ↗</a> i poproś o pobranie danych konta.</li>
  <li>Gdy paczka będzie gotowa, wybierz tu ZIP lub wypakowany plik <b>YourLibrary.json</b>. Użyj biblioteki, pomiń historię słuchania.</li>
  <li>Masz już CSV z polubionymi? Wystarczą kolumny „Tytuł” i „Artysta” lub „Track Name” i „Artist Name(s)”.</li></ol></details>
  <fieldset disabled={busy}>
- <label>{file?'Zmień plik':'Wybierz bibliotekę'}<input type="file" accept=".zip,.json,.csv,.tsv" onChange={e=>{load(e.target.files[0]);e.target.value=''}}/></label>
+ <label className="spotDrop" data-active={drag}
+ onDragOver={e=>{e.preventDefault();if(!busy)dragging(true)}}
+ onDragLeave={()=>dragging(false)}
+ onDrop={e=>{
+  e.preventDefault();dragging(false)
+  if(busy)return
+  const files=e.dataTransfer.files
+  if(files.length===1)load(files[0])
+  else warn('Przeciągnij jeden plik z polubionymi utworami.')
+ }}>
+ {file?'Zmień plik':'Wybierz lub przeciągnij plik z polubionymi'}
+ <input type="file" accept=".zip,.json,.csv,.tsv" onChange={e=>{load(e.target.files[0]);e.target.value=''}}/>
+ </label>
  {error&&<p role="alert">{error}</p>}
  {file&&<>
  <p>{file.name} · Pominięte duplikaty · {file.duplicates} · Niepełne wpisy · {file.skipped}</p>
