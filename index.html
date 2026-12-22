@@ -74,7 +74,7 @@
           <div class="card"><h2>PIN-y graczy</h2><p class="muted">PIN-u nie da się odczytać — przechowywany jest wyłącznie jego bezpieczny skrót. Możesz wygenerować różne, losowe kody dla wszystkich graczy i pobrać listę do przekazania.</p><div class="notice error small"><strong>Uwaga:</strong> generowanie zmieni PIN każdemu graczowi, także tym, którzy już go mają. Plik pokaże kody tylko raz — pobierz go i przechowuj bezpiecznie.</div><button id="generateAllPins" class="primary" style="margin:12px 0">Wygeneruj PIN-y wszystkim graczom</button><div id="pinBatchResult" class="hidden" style="margin-bottom:16px"></div><div id="pinStatuses" class="small muted">Wczytywanie listy PIN-ów…</div><button id="refreshPinStatus" style="margin:8px 0 14px">Odśwież statusy PIN-ów</button><h3 style="font-size:15px">Ustaw lub zresetuj pojedynczy PIN</h3><p class="small muted">Przekaż go graczowi prywatnie. Nie umieszczaj PIN-ów na GitHubie.</p>
             <form id="pinForm" class="stack"><label>Gracz<select id="pinPlayer" required></select></label><label>Nowy PIN<input id="newPin" type="password" minlength="6" maxlength="32" required></label><button class="primary" type="submit">Zapisz PIN</button></form>
           </div>
-          <div class="card"><div class="row"><div><h2>Zgłoszenia</h2><p class="muted">Oczekujące prośby społeczności.</p></div><button id="loadRequests" class="fit">Odśwież</button></div><div id="adminRequests"></div></div>
+          <div class="card"><div class="row"><div><h2>Zgłoszenia</h2><p class="muted">Oczekujące prośby społeczności.</p></div><a href="./randomizer/?profil">Paczka zgłoszeń w profilu admina</a><button id="loadRequests" class="fit">Odśwież</button></div><div id="adminRequests"></div></div>
         </div>
       </section>
     </section>
@@ -85,7 +85,7 @@
     // never place a Supabase Secret/service-role key in this file.
     const API_BASE = "https://ywcckuiukerosgtsiwsr.supabase.co/functions/v1/aniquiz-api";
     const PUBLISHABLE_KEY = "sb_publishable_PCUAZcxHG8eX8R8VlEob3Q_DzAFystB";
-  </script><script src="./sidebar.js"></script><script src="./catalog.js"></script><script>
+  </script><script src="./sidebar.js"></script><script src="./plus.js"></script><script src="./catalog.js"></script><script>
     const $ = (id) => document.getElementById(id);
     const state = { token: sessionStorage.getItem("aniquiz_token"), role: sessionStorage.getItem("aniquiz_role"), playerToken: localStorage.getItem("aniquiz_player_token"), playerId: Number(localStorage.getItem("aniquiz_player_id")) || null, playerName: localStorage.getItem("aniquiz_player_name") || "", data: null };
     const esc = (value) => String(value ?? "").replace(/[&<>"']/gu, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));

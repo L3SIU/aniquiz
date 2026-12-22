@@ -1,3 +1,4 @@
+import * as R from 'react'
 import {useState,useMemo} from 'react'
 import {find,index} from './search.mjs'
 const blank={q:'',artist:'',city:'',event:'',year:'',anime:'',title:'',att:'',mark:'',saved:false}
@@ -27,7 +28,7 @@ export default function Catalog({data,mode,people=[],player,setPlayer,heart,atte
  const totals=[['Utwory',songs.length,'songs',{}],['Serduszka',songs.filter(t=>t.heart).length,'songs',{mark:'heart'}],['Moje koncerty',dates.filter(c=>c.attended).length,'dates',{att:'yes'}],['Moja baza',saved.size,'songs',{saved:true}]]
  return <div className="catalog">
  {!mode&&<><div className="counts">{totals.map(([name,n,v,patch])=><button key={name} onClick={()=>goto(v,patch)}><strong>{n}</strong>{name}</button>)}</div>
- <div className="aqtabs"><button className={!concerts?'chosen':''} onClick={()=>goto('songs',f)}>Utwory</button><button className={concerts?'chosen':''} onClick={()=>goto('dates',f)}>Koncerty</button></div></>}
+ <window.AniPlus.Highlights R={R} data={data} goto={goto}/><div className="aqtabs"><button className={!concerts?'chosen':''} onClick={()=>goto('songs',f)}>Utwory</button><button className={concerts?'chosen':''} onClick={()=>goto('dates',f)}>Koncerty</button></div></>}
  <div className="filters">
  <div className="searchline"><input type="search" placeholder="Szukaj po artyście, mieście, wydarzeniu lub utworze…" aria-label="Szukaj w katalogu" value={f.q} onChange={e=>update({q:e.target.value})}/><button onClick={()=>{goto(mode||view);if(setPlayer)setPlayer('')}}>Wyczyść filtry</button></div>
  {field('artist','Artysta',[...dates,...songs].map(t=>t.artist),'Wszyscy wykonawcy')}
@@ -49,7 +50,7 @@ export default function Catalog({data,mode,people=[],player,setPlayer,heart,atte
  {c.attended&&<span className="tag">{mode?'Potwierdzono':'✓ Na mojej liście'}</span>}
  {attend&&!(data.myConcerts?data.myConcerts.has(c.id):c.attended)&&<button className="blue" disabled={busy} onClick={()=>attend(c.id,c.title)}>+ Dodaj obecność</button>}</div>
  {c.people.length>0&&<p>{c.people.join(' · ')}</p>}
- <details><summary>Setlista ({c.songs.length})</summary>{c.songs.map((t,i)=><div className="songline" key={i}><span>{i+1}.</span><div>{t.title}<small>{[t.artist,t.anime].filter(Boolean).join(' · ')}</small></div>{like(t)}</div>)}{!c.songs.length&&<p>Brak utworów w setliście.</p>}</details></div>):
+ <window.AniPlus.Setlist R={R} c={c}/><details><summary>Do quizu ({c.songs.length})</summary>{c.songs.map((t,i)=><div className="songline" key={i}><span>{i+1}.</span><div>{t.title}<small>{[t.artist,t.anime].filter(Boolean).join(' · ')}</small></div>{like(t)}</div>)}{!c.songs.length&&<p>Brak utworów w setliście.</p>}</details></div>):
  !!rows.length&&<div className="tracktable"><div className="tr thead"><span>Utwór</span><span>Artysta</span><span>Anime</span><span>Oznaczenia</span></div>
  {rows.slice(0,max).map(t=><div className="tr" key={t.id}><div><b>{t.title}</b><small>{[t.number?'#'+t.number:'',t.original!==t.title?t.original:''].filter(Boolean).join(' · ')}</small>
  {!!t.events.length&&<details><summary>Koncerty ({t.events.length})</summary>{t.events.map(c=><div key={c.id}>{c.title} · {c.city} {c.year}{attend&&!(data.myConcerts?data.myConcerts.has(c.id):c.attended)&&<button disabled={busy} onClick={()=>attend(c.id,c.title)}>+ Obecność</button>}</div>)}</details>}</div><div>{t.artist}</div><div>{t.anime}<small>{t.pl}</small></div>

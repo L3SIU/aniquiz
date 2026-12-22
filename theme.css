@@ -65,3 +65,20 @@ body .eyebrow,.mobileEyebrow{color:#94bdfc;font-size:11px;letter-spacing:.14em}
 .tr{grid-template-columns:1fr 1fr;padding:15px;gap:6px}.tr>div:first-child,.tr .controls{grid-column:1/-1}.thead{display:none}.controls{margin-top:6px}
 .pageTitle,.account h1,.counter-home h1,.appShell h1{font-size:25px}.counter-menu{grid-template-columns:1fr}.gig,.account section,.card{padding:15px}.searchline{flex-wrap:wrap}.searchline input{flex:1 0 100%}.aqtools strong{flex-basis:100%}.catalog .aqtools button{padding:6px 9px}.shell .tabs button{padding:8px 10px}.account .identity article{min-width:175px}.spectator input{max-width:none}}
 @media(max-width:360px){.aqside{flex-wrap:wrap}.aqbrand{display:none}}
+
+.account section.identity{background:linear-gradient(112deg,#192d49,#161e2b 60%,#151921);border:1px solid #344763;border-radius:16px;padding:24px}
+.account .identity .face{height:88px;width:88px;box-shadow:0 0 0 3px #162134,0 0 0 5px #589cff}
+.account .identity h1{font-size:clamp(26px,3vw,38px);letter-spacing:-.03em}
+.identity a,.encore a{color:#97c5ff;font-size:14px;display:inline-block;margin:6px 14px 6px 0}
+.highlights{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 20px}
+.highlights>div,.encore{background:#151b25;border:1px solid #303d51;padding:14px;border-radius:12px;margin:10px 0;overflow-wrap:anywhere}
+.highlights small{display:block;color:#a6bad8;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.highlights button,.account .encore button{margin:4px 8px 4px 0;width:auto;max-width:100%;white-space:normal}
+.highlights button{background:#203453;border:1px solid #354f77;border-radius:24px;color:#c7e1ff}
+.highlights button:hover{background:#234e86}
+.encore summary{color:#accfff;cursor:pointer}
+.encore img{display:block;max-width:100%;height:auto}
+.encore li{padding:5px;border-bottom:1px solid #293648}
+.encore li::marker{font-variant-numeric:tabular-nums;color:#85baff}
+.encore textarea{display:block;background:#101620;color:#f4f8ff;width:100%;border:1px solid #385476;border-radius:8px;padding:10px;font:inherit;box-sizing:border-box}
+@media(max-width:680px){.highlights{grid-template-columns:1fr;gap:0}.account section.identity{padding:16px}.account .identity .face{width:64px;height:64px}.encore{padding:10px}}
