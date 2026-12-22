@@ -71,13 +71,13 @@ function Password({R,db,user}){
  e.preventDefault();const f=new FormData(e.target)
  try{
  if(!user){await ok(db.auth.resetPasswordForEmail(f.get('email'),{redirectTo:new URL('?profil&reset',location.href).href}));info('Sprawdź pocztę i otwórz link do zmiany hasła.')}
- else{const password=f.get('password'),email=f.get('email').trim()
+ else{const password=f.get('password'),email=(f.get('email')||'').trim()
  if(!password&&!email)return info('Podaj nowe hasło lub adres.')
  await ok(db.auth.updateUser({...(email?{email}:{}),...(password?{password}:{})}));info(email?'Sprawdź pocztę i potwierdź zmianę.':'Hasło zmienione.');e.target.reset()}
  }catch{info('Operacja nie powiodła się. Sprawdź dane i ważność sesji.')}
  }
- return h('details',{className:'encore',open:true},h('summary',null,user?'Ustawienia konta · e-mail i hasło':'Nie pamiętasz hasła?'),
- h('form',{onSubmit:submit},h('label',null,user?'Nowy e-mail':'Adres e-mail',h('input',{name:'email',type:'email',placeholder:user?.email,required:!user})),
+ return h('details',{className:'encore',open:true},h('summary',null,user?(user.email?.endsWith('@players.aniquiz.invalid')?'Zmiana hasła':'Ustawienia konta · e-mail i hasło'):'Nie pamiętasz hasła?'),
+ h('form',{onSubmit:submit},!user?.email?.endsWith('@players.aniquiz.invalid')&&h('label',null,user?'Nowy e-mail':'Adres e-mail',h('input',{name:'email',type:'email',placeholder:user?.email,required:!user})),
  user&&h('label',null,'Nowe hasło',h('input',{name:'password',type:'password',autoComplete:'new-password',minLength:10})),
  h('button',null,user?'Zapisz zmiany':'Wyślij link'),h('p',{role:'status'},msg)))
 }

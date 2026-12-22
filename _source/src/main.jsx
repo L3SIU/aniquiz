@@ -1,3 +1,4 @@
+import {Invites,Join,usePlayers} from './register'
 import {Dashboard,Names,EditName,section,directory,visitor} from './dashboard'
 import * as R from 'react'
 import Catalog from './catalog'
@@ -12,17 +13,21 @@ const avatar=p=>p.custom_avatar?db.storage.from('aq-avatars').getPublicUrl(p.cus
 const stamp=Date.now()
 const root=createRoot(document.getElementById('root'))
 function Auth(){
+ const rows=usePlayers()
  const [signup,set]=state(params.has('signup')),[msg,info]=state(''),[busy,wait]=state(false)
  async function submit(e){
   e.preventDefault();wait(true)
   const {email,password}=Object.fromEntries(new FormData(e.target))
   try{
-   const data=await ok(signup?db.auth.signUp({email,password,options:{data:{anilist:new FormData(e.target).get("nick").trim()},emailRedirectTo:new URL('?profil',location.href).href}}):db.auth.signInWithPassword({email,password}))
+   const name=email.trim().toLowerCase()
+   const address=name.includes('@')?name:rows&&rows.find(p=>[p.nick,p.handle].some(v=>v.toLowerCase()===name))?.login
+   if(!address)return info(rows?'Sprawdź nick lub użyj adresu e-mail powiązanego z kontem.':'Odśwież listę graczy i spróbuj ponownie.')
+   const data=await ok(db.auth.signInWithPassword({email:address,password}))
    if(data.session){const target=new URL(location.href);target.searchParams.delete('signup');target.hash='';location.replace(target.href)}
    else info('Sprawdź pocztę i potwierdź konto. Potem zaloguj się tutaj.')
-  }catch{info(signup?'Nie udało się utworzyć konta. Sprawdź adres i hasło.':'Nie udało się zalogować. Sprawdź dane i potwierdzenie adresu e-mail.')}finally{wait(false)}
+  }catch(err){info(err.status===429?'Za dużo prób. Odczekaj kilka minut.':'Nie udało się zalogować. Sprawdź nick lub e-mail i hasło.')}finally{wait(false)}
  }
- return <div className="account"><a href="../">← Portal AniQuiz</a><section><small>ANIQUIZ / {params.has('profil')?'PROFIL GRACZA':'LICZNIK PUNKTÓW'}</small><h1>{signup?'Utwórz konto':'Zaloguj się'}</h1><p>{signup?'Po potwierdzeniu adresu dopasujemy Twój profil na podstawie AniList.':'Użyj indywidualnego konta AniQuiz. Do prowadzenia gry potrzebne są uprawnienia prowadzącego.'}</p>{!signup&&<window.AniPlus.Password R={R} db={db}/>}<form onSubmit={submit}>{signup&&<label>Nick lub link AniList<input name="nick" maxLength={140} required/></label>}<label>E-mail<input type="email" name="email" autoComplete="email" required/></label><label>Hasło<input name="password" type="password" minLength={signup?10:1} placeholder={signup?'Minimum 10 znaków':''} autoComplete={signup?'new-password':'current-password'} required/></label><button disabled={busy}>{signup?'Załóż konto':'Zaloguj się'}</button></form><p role="status">{msg}</p><button className="plain" onClick={()=>{set(!signup);info('')}}>{signup?'Mam już konto':'Nie mam jeszcze konta'}</button></section><Watch/></div>
+ return <div className="account"><a href="../">← Portal AniQuiz</a><section><small>ANIQUIZ / KONTO GRACZA</small>{signup?<Join login={()=>{set(false);info('')}}/>:<><h1>Zaloguj się</h1><form onSubmit={submit}><label>Nick gracza lub e-mail<input name="email" autoComplete="username" required/></label><label>Hasło<input name="password" type="password" autoComplete="current-password" required/></label><button disabled={busy}>Zaloguj się</button></form><p role="status">{msg}</p><button className="plain" onClick={()=>{set(true);info('')}}>Załóż konto</button><details><summary>Odzyskiwanie konta z adresem e-mail</summary><window.AniPlus.Password R={R} db={db}/></details></>}</section><Watch/></div>
 }
 function Watch(){return <form className="watch" method="get"><input aria-label="Kod gry" placeholder="Kod gry na żywo" name="live" required pattern="[a-zA-Z0-9]{6,12}"/><button>Oglądaj</button></form>}
 async function upload(file,user){
@@ -75,7 +80,7 @@ function Profile({profiles,me,user,role,claims,initial,target}){
  if(target&&data?.readonly)return <div className="account wide">{bar}<section className="identity"><article><Face me={target}/><div><small>PROFIL GRACZA</small><h1>{target.name}</h1><Names p={target}/></div></article><a href="?profil">Mój profil →</a></section>{admin&&<EditName p={target}/>}<Catalog data={data} changeDate={admin?changeDate:null}/></div>
  return <div className="account wide">{bar}
  {settings&&<><a href="?profil">← Mój profil</a><window.AniPlus.Password R={R} db={db} user={user}/></>}
- {tools&&<><a href="?profil">← Mój profil</a><h1>Administracja</h1><h2>Zgłoszenia i setlisty</h2><a href="../?tab=admin">Przejrzyj zgłoszenia w portalu →</a><p>Zgłoszenia oczekują w portalu. Program z obsługą kolejki odbiera je podczas synchronizacji.</p>{data&&<window.AniPlus.Profile R={R} data={data} profiles={profiles}/>}</>}
+ {tools&&<><a href="?profil">← Mój profil</a><h1>Administracja</h1><Invites/><h2>Zgłoszenia i setlisty</h2><a href="../?tab=admin">Przejrzyj zgłoszenia w portalu →</a><p>Zgłoszenia oczekują w portalu. Program z obsługą kolejki odbiera je podczas synchronizacji.</p>{data&&<window.AniPlus.Profile R={R} data={data} profiles={profiles}/>}</>}
  {!me&&!role&&sessionStorage.getItem('aniquiz_role')==='admin'&&<section><h2>Panel prowadzącego</h2><p>Przypisz profil L3SIU i uprawnienia administratora do konta {user.email}. Wymaga aktywnej sesji administratora portalu.</p><button disabled={busy} onClick={()=>confirm('Przypisać profil L3SIU i uprawnienia administratora do '+user.email+'?')&&run(()=>ok(db.functions.invoke('aq-organizer',{body:{portal:sessionStorage.getItem('aniquiz_token')}})),true)}>Połącz L3SIU z kontem</button></section>}
  {!role&&!params.has('profil')&&<p>Aby prowadzić grę, zaloguj się też jako administrator w portalu i wróć tutaj w tej samej karcie.</p>}
  {section==='live'&&<Watch/>}
