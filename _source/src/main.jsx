@@ -17,7 +17,7 @@ function Auth(){
   const {email,password}=Object.fromEntries(new FormData(e.target))
   try{
    const data=await ok(signup?db.auth.signUp({email,password,options:{data:{anilist:new FormData(e.target).get("nick").trim()},emailRedirectTo:new URL('?profil',location.href).href}}):db.auth.signInWithPassword({email,password}))
-   if(data.session)location.replace(new URL('?profil',location.href))
+   if(data.session){const target=new URL(location.href);target.searchParams.delete('signup');target.hash='';location.replace(target.href)}
    else info('Sprawdź pocztę i potwierdź konto. Potem zaloguj się tutaj.')
   }catch{info(signup?'Nie udało się utworzyć konta. Sprawdź adres i hasło.':'Nie udało się zalogować. Sprawdź dane i potwierdzenie adresu e-mail.')}finally{wait(false)}
  }
