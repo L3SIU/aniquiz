@@ -18,7 +18,7 @@ function useLists(R){
  return rows
 }
 function refresh(){cache=null;window.dispatchEvent(new Event('aq-refresh'))}
-function Setlist({R,c}){
+function Setlist({R,c,readonly}){
  const h=R.createElement,rows=useLists(R),[open,toggle]=R.useState(false),[msg,info]=R.useState('')
  const full=rows&&rows.find(x=>x.gig===c.id&&x.status==='published')
  const pending=rows&&rows.find(x=>x.gig===c.id&&x.status==='pending'&&x.author===account?.id)
@@ -39,7 +39,7 @@ function Setlist({R,c}){
  full?.source&&link(full.source,'Źródło · setlist.fm ↗'),
  link('https://www.setlist.fm/search?query='+encodeURIComponent([c.artist,c.title,c.city,c.year].filter(Boolean).join(' ')),'Szukaj na setlist.fm ↗'),
  pending&&h('p',null,'Twoja propozycja czeka na decyzję administratora.'),
- !account?h('a',{href:'./randomizer/?profil&gig='+encodeURIComponent(c.id)},'Dodaj z profilu gracza'):rows&&h('details',null,h('summary',null,admin?'Edytuj i opublikuj':pending?'Popraw propozycję':'Zaproponuj setlistę'),
+ readonly?null:!account?h('a',{href:'./randomizer/?profil&gig='+encodeURIComponent(c.id)},'Dodaj z profilu gracza'):rows&&h('details',null,h('summary',null,admin?'Edytuj i opublikuj':pending?'Popraw propozycję':'Zaproponuj setlistę'),
  h('form',{onSubmit:submit,key:draft?.id},h('label',null,'Pełny program · jeden tytuł w wierszu',h('textarea',{rows:7,name:'songs',maxLength:16000,defaultValue:draft?.songs})),
  h('label',null,'Link do koncertu na setlist.fm',h('input',{name:'source',type:'url',maxLength:600,defaultValue:draft?.source})),
  h('button',{disabled:msg==='Zapisywanie…'},admin?'Opublikuj':'Wyślij do akceptacji'),h('p',{role:'status'},msg)))))
@@ -67,16 +67,6 @@ function Profile({R,data,profiles}){
  x.source&&h('a',{href:x.source,target:'_blank',rel:'noreferrer'},'Zweryfikuj źródło ↗'),
  h('button',{onClick:()=>review(x.id,true)},'Zatwierdź'),h('button',{onClick:()=>review(x.id,false)},'Odrzuć'))))):null
 }
-function Highlights({R,data,goto}){
- const h=R.createElement,artists=new Map()
- for(const [,title,artist,,heart] of data.tracks)if(heart&&artist)artists.set(artist,(artists.get(artist)||0)+1)
- const top=[...artists].sort((a,b)=>b[1]-a[1]).slice(0,4)
- const gigs=data.concerts.filter(c=>c[4]).sort((a,b)=>b[3]-a[3]).slice(0,3)
- R.useEffect(()=>{const gig=new URLSearchParams(location.search).get('gig'),c=data.concerts.find(x=>x[0]===gig);if(c){goto('dates',{artist:c[1],event:c[2],year:String(c[3]||'')});requestAnimationFrame(()=>{const el=document.getElementById('gig-'+gig)?.querySelector('details');if(el){el.open=true;el.scrollIntoView?.({block:'center'})}})}},[])
- return h('div',{className:'highlights'},h('div',null,h('small',null,'Ulubieni artyści'),top.length?top.map(([artist,n])=>h('button',{key:artist,onClick:()=>goto('songs',{artist,mark:'heart'})},artist,' · ♥ ',n)):h('button',{onClick:()=>goto('songs')},'Wybierz pierwszy ulubiony utwór')),
- h('div',null,h('small',null,'Moje koncerty według roku'),gigs.length?gigs.map(([id,artist,event,year])=>h('button',{key:id,title:event,onClick:()=>goto('dates',{artist,event,att:'yes'})},artist,' · ',year)):h('button',{onClick:()=>goto('dates')},'Dodaj pierwszy koncert')))
-}
-
 function Password({R,db,user}){
  const h=R.createElement,[msg,info]=R.useState('')
  async function submit(e){
@@ -88,7 +78,7 @@ function Password({R,db,user}){
  await ok(db.auth.updateUser({...(email?{email}:{}),...(password?{password}:{})}));info(email?'Sprawdź pocztę i potwierdź zmianę.':'Hasło zmienione.');e.target.reset()}
  }catch{info('Operacja nie powiodła się. Sprawdź dane i ważność sesji.')}
  }
- return h('details',{className:'encore',open:new URLSearchParams(location.search).has('reset')},h('summary',null,user?'Ustawienia konta · e-mail i hasło':'Nie pamiętasz hasła?'),
+ return h('details',{className:'encore',open:true},h('summary',null,user?'Ustawienia konta · e-mail i hasło':'Nie pamiętasz hasła?'),
  h('form',{onSubmit:submit},h('label',null,user?'Nowy e-mail':'Adres e-mail',h('input',{name:'email',type:'email',placeholder:user?.email,required:!user})),
  user&&h('label',null,'Nowe hasło',h('input',{name:'password',type:'password',autoComplete:'new-password',minLength:10})),
  h('button',null,user?'Zapisz zmiany':'Wyślij link'),h('p',{role:'status'},msg)))
@@ -114,6 +104,6 @@ async function verify(){
  if(error)throw Error('Nie potwierdzono kodu. Sprawdź publiczny opis AniList. Kod działa 24 godziny. Możesz też poczekać na administratora.')
  alert('Profil połączony. Możesz usunąć kod z opisu AniList.')
 }
-return {setup,Profile,Setlist,Highlights,Password,match,verify}
+return {setup,Profile,Setlist,Password,match,verify}
 })()
 

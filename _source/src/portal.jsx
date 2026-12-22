@@ -29,3 +29,18 @@ function Portal({snapshot:d,mine,mode,heart,attend}){
 }
 const roots={}
 window.drawCatalog=(id,props)=>{const root=roots[id]??=createRoot(document.getElementById(id));root.render(<Portal {...props}/>)}
+import {Dashboard,directory} from './dashboard'
+import {db,ok} from './db'
+const header=document.getElementById('portalDash')
+if(header){
+ const root=createRoot(header)
+ root.render(<Dashboard/>)
+ ;(async()=>{
+ const {session}=await ok(db.auth.getSession())
+ if(!session)return
+ const [profiles,id,role,claims]=await Promise.all([directory(),ok(db.rpc('aq_me')),ok(db.from('aq_roles').select('kind').maybeSingle()),ok(db.from('aq_claims').select('uid'))])
+ window.aqLabels=new Map(profiles.filter(p=>p.legacy_id).map(p=>[String(p.legacy_id),p.name]))
+ window.dispatchEvent(new Event('aq-labels'))
+ root.render(<Dashboard profiles={profiles} me={profiles.find(p=>p.id===id)} user={session.user} role={role?.kind} claims={claims}/>)
+ })().catch(()=>root.render(<Dashboard/>))
+}

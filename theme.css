@@ -95,3 +95,35 @@ body .eyebrow,.mobileEyebrow{color:#94bdfc;font-size:11px;letter-spacing:.14em}
 .account .identity article{min-width:min(240px,100%)}
 .identity h1{overflow-wrap:anywhere}
 @media(max-width:600px){.catalog .filters .searchline{display:flex}.catalog .searchline input{flex-basis:100%}.catalog .searchline button{flex:1}.account .identity article{flex-wrap:wrap}}
+.dash,.stathead,.dash .userdrop,.dash .fly a,.dash .fly button,.counterDash{display:flex;align-items:center;gap:10px}
+.dash{position:relative;margin-left:auto;justify-content:flex-end;color:#dce7f8;font:14px "Segoe UI",sans-serif;min-width:0;z-index:25}
+.account.wide .actions,.portalhead{overflow:visible;gap:12px;flex-wrap:wrap}
+.counterDash{padding:18px 3% 0;justify-content:flex-end}
+body:has(.hostShell) .counterDash{display:none}
+#portalDash{margin-left:auto}
+.dash .lookup{position:relative;width:min(310px,49vw)}
+.dash .lookup svg{position:absolute;width:18px;left:12px;top:11px;color:#99b2ce}
+.dash .lookup input{width:100%;margin:0;padding:9px 10px 9px 38px;height:40px;background:#141a23;border:1px solid #354050;border-radius:10px;box-sizing:border-box;font:14px "Segoe UI",sans-serif;color:white}
+.dash button.userdrop{width:auto;padding:2px 6px;border:0;background:transparent;color:#a6bde3;position:relative}
+.dash .mini{width:36px;height:36px;flex:none;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:#284060;color:#eff7ff;font-size:18px}
+.userdrop b{position:absolute;top:-3px;right:13px;border-radius:18px;background:#b83257;padding:2px 6px;color:white;font-size:12px}
+.dash .fly{position:absolute;right:0;top:calc(100% + 9px);background:#202a38;border:1px solid #3c4b60;box-shadow:0 12px 40px #0007;border-radius:13px;padding:7px;width:min(335px,89vw);max-height:65vh;overflow:auto;box-sizing:border-box}
+.dash .fly a,.dash .fly button,.dash .fly strong{padding:10px 12px;text-align:left;background:transparent;color:#d8e4f6;border:0;box-shadow:none;font:14px "Segoe UI",sans-serif;border-radius:7px;line-height:1.35;text-decoration:none;overflow-wrap:anywhere;white-space:normal}
+.dash .fly button{width:100%}.dash .fly strong{display:block;color:white;font-weight:700;border-bottom:1px solid #415168}
+.dash .fly a:hover,.dash .fly button:hover,.dash .fly [aria-selected=true]{background:#324763;color:#fff}
+.dash .fly small,.aliases{display:block;margin:3px 0;color:#a9bbd4;text-transform:none;letter-spacing:normal;font:14px/1.4 "Segoe UI",sans-serif}
+.dash .fly small{font-size:12px}.dash .userlinks{width:min(270px,90vw)}.dash .userlinks span{width:13px;color:#95b9eb}
+.catalog .counts:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+.catalog .counts button[aria-expanded=true]{border-color:#db7c96;background:#30252d}
+.stathead{justify-content:space-between;margin-bottom:9px;flex-wrap:wrap;font-size:14px}
+.catalog .stathead .link{font-size:13px;background:transparent;color:#9ac8ff;border:none;padding:4px;margin:0}
+.catalog .insights{padding:18px;margin:12px 0 22px;background:#1a212d;border:1px solid #35435a;border-radius:12px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:14px}
+.metrics div{background:#121923;border-radius:9px;padding:12px;color:#aebed4;font-size:13px}
+.metrics strong{display:block;font-size:21px;color:#f1f5fb;margin-bottom:4px}
+.deeper summary,.ranking summary{padding:10px 0}.ranking{max-height:365px;overflow:auto;margin:6px 0}
+.catalog .ranking button{display:flex;justify-content:space-between;gap:15px;text-align:left;width:100%;margin:4px 0;background:linear-gradient(90deg,#314a72 var(--value),#1b2431 var(--value));border-color:#39465c;white-space:normal}
+.catalog .ranking button:hover{border-color:#8ebeff}
+.yearline{font-size:17px;margin:25px 0 12px;color:#afcdf7}.yearnote,.insights p{font-size:13px;color:#afbed3}.liked{color:#ff93a8}
+.account .watch button{min-width:95px;white-space:nowrap}
+@media(max-width:680px){.dash .lookup .fly{right:-67px;width:min(90vw,340px)}.portalhead>.over,.account.wide .actions>.over{display:none}.dash .lookup{width:min(57vw,310px)}.catalog .counts:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.catalog .counts button{font-size:12px;padding:10px 6px}.dash .userlinks{width:76vw}#portalDash{order:3;flex:1 1 100%}}
